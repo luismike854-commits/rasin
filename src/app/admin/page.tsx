@@ -28,8 +28,9 @@ export default async function AdminPage() {
     query<{ code: string; credits: number; price_cents: number; stripe_price_id: string | null; active: boolean }>("SELECT * FROM credit_packs ORDER BY price_cents"),
     listStories({ includeUnpublished: true }),
     listCulture(),
-    query<{ id: string; reason: string; details: string | null; page_id: string | null; created_at: string; book_id: string | null; title: string | null; book_status: string | null }>(
-      `SELECT r.id, r.reason, r.details, r.page_id, r.created_at, r.book_id, b.title, b.status AS book_status
+    query<{ id: string; reason: string; details: string | null; page_id: string | null; created_at: string; book_id: string | null; title: string | null; book_status: string | null; hidden_image: string | null }>(
+      `SELECT r.id, r.reason, r.details, r.page_id, r.created_at, r.book_id, b.title, b.status AS book_status,
+         (SELECT p->>'hiddenImageUrl' FROM jsonb_array_elements(b.content->'pages') AS e(p) WHERE p->>'id' = r.page_id) AS hidden_image
          FROM reports r LEFT JOIN books b ON b.id = r.book_id WHERE r.status = 'open' ORDER BY r.created_at DESC LIMIT 50`),
     query<{ id: string; email: string; display_name: string; created_at: string; books: string; balance: string; plan: string | null }>(
       `SELECT u.id, u.email, u.display_name, u.created_at, (SELECT count(*) FROM books b WHERE b.user_id = u.id) AS books,
@@ -117,10 +118,18 @@ export default async function AdminPage() {
                 <li key={r.id} className="rounded-xl bg-black/20 p-4 text-sm">
                   <p><strong>{t.reader.reportReasons[r.reason as keyof typeof t.reader.reportReasons]}</strong> · {r.title ?? "—"} {r.page_id && <code className="text-xs">#{r.page_id}</code>}</p>
                   {r.details && <p className="mt-1 text-creme/70">« {r.details} »</p>}
+                  {r.hidden_image && (
+                    <div className="mt-3 flex items-center gap-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={r.hidden_image} alt="" className="h-16 w-24 rounded-lg object-cover opacity-80" />
+                      <span className="text-xs text-creme/60">{a.imageHidden}</span>
+                    </div>
+                  )}
                   <div className="mt-3 flex flex-wrap gap-2">
                     <ActionButton url={`/api/admin/reports/${r.id}`} method="PATCH" body={{ status: "resolved" }} label={a.resolve} className="btn-gold py-1 text-xs" />
                     <ActionButton url={`/api/admin/reports/${r.id}`} method="PATCH" body={{ status: "dismissed" }} label={a.dismiss} className="btn-ghost py-1 text-xs" />
                     {r.book_id && r.book_status !== "hidden" && <ActionButton url={`/api/admin/books/${r.book_id}`} method="PATCH" body={{ status: "hidden" }} label={a.hideBook} className="btn-danger py-1 text-xs" />}
+                    {r.book_id && r.page_id && r.hidden_image && <ActionButton url={`/api/admin/books/${r.book_id}/pages/${r.page_id}`} method="PATCH" body={{ action: "restore_image" }} label={a.restoreImage} className="btn-ghost py-1 text-xs" />}
                     {r.book_id && r.book_status !== "ready" && <ActionButton url={`/api/admin/books/${r.book_id}`} method="PATCH" body={{ status: "ready" }} label="✓ OK" className="btn-ghost py-1 text-xs" />}
                   </div>
                 </li>

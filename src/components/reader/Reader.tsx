@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BookContent, HeroAppearance } from "@/lib/content/types";
 import { computePath, pageText, type Decisions } from "@/lib/engine/assemble";
@@ -8,6 +9,7 @@ import { narrationText } from "@/lib/engine/narration";
 import type { Dict } from "@/lib/i18n";
 import { Scene } from "@/components/art/Scene";
 import { StoryCover } from "@/components/ui/StoryCover";
+import { IllustrationsPanel } from "./IllustrationsPanel";
 
 type Labels = Dict["reader"];
 type Item = { kind: "cover" } | { kind: "page"; id: string } | { kind: "magic" } | { kind: "end" };
@@ -47,6 +49,7 @@ export function Reader(props: {
   const [speaking, setSpeaking] = useState(false);
   const [saved, setSaved] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [illusOpen, setIllusOpen] = useState(false);
   const [warning, setWarning] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -105,13 +108,13 @@ export function Reader(props: {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (reportOpen) return;
+      if (reportOpen || illusOpen) return;
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go, reportOpen]);
+  }, [go, reportOpen, illusOpen]);
 
   useEffect(() => {
     const onFs = () => setFs(Boolean(document.fullscreenElement));
@@ -233,6 +236,7 @@ export function Reader(props: {
           </button>
           <button type="button" onClick={toggleFullscreen} className="btn-ghost px-3 py-1.5">{fs ? t.exitFullscreen : `⤢ ${t.fullscreen}`}</button>
           {bookId && <Link href={`/lire/${bookId}/imprimer`} className="btn-ghost px-3 py-1.5">⇩ {t.exportPdf}</Link>}
+          {bookId && <button type="button" onClick={() => setIllusOpen(true)} className="btn-ghost px-3 py-1.5" data-illus-open>✦ {t.illus.button}</button>}
           {bookId && <button type="button" onClick={() => setReportOpen(true)} className="btn-ghost px-3 py-1.5" aria-label={t.report}>⚑</button>}
         </div>
       </div>
@@ -352,19 +356,24 @@ export function Reader(props: {
         {!props.narration && <p className="no-print mt-3 text-center text-[11px] text-creme/40">♪ {t.browserVoice}</p>}
       </div>
 
+      {illusOpen && bookId && <IllustrationsPanel bookId={bookId} labels={t.illus} onClose={() => setIllusOpen(false)} />}
       {reportOpen && bookId && <ReportDialog bookId={bookId} pageId={item.kind === "page" ? item.id : item.kind} labels={t} onClose={() => setReportOpen(false)} />}
     </div>
   );
 }
 
 function ReportDialog({ bookId, pageId, labels: t, onClose }: { bookId: string; pageId: string; labels: Labels; onClose: () => void }) {
+  const router = useRouter();
   const [reason, setReason] = useState<keyof Labels["reportReasons"]>("inappropriate");
   const [details, setDetails] = useState("");
   const [sent, setSent] = useState(false);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const res = await fetch("/api/reports", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ bookId, pageId, reason, details }) });
-    if (res.ok) setSent(true);
+    if (!res.ok) return;
+    setSent(true);
+    // L'illustration signalée est masquée côté serveur : on recharge pour ne plus l'afficher.
+    if (((await res.json()) as { imageHidden?: boolean }).imageHidden) router.refresh();
   }
   return (
     <div role="dialog" aria-modal="true" aria-label={t.reportTitle} className="fixed inset-0 z-50 grid place-items-center bg-nuit/80 p-4 backdrop-blur">
