@@ -73,6 +73,7 @@ const fr = {
     sparkHint: "Pas d'idée ? Tire une carte surprise — tu pourras toujours changer.",
   },
   reader: {
+    narrationFallback: "La narration RÈVORA est indisponible pour le moment : lecture avec la voix du navigateur.",
     prevPage: "Page précédente", nextPage: "Page suivante",
     cover: "Couverture", page: "Page", of: "sur", fullscreen: "Plein écran", exitFullscreen: "Quitter le plein écran", textSize: "Taille du texte",
     listen: "Écouter", stop: "Arrêter", narrationOff: "Narration non configurée", browserVoice: "Voix du navigateur (synthèse locale, hors service RÈVORA)",

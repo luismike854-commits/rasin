@@ -74,6 +74,7 @@ const ht: Dict = {
     sparkHint: "Ou pa gen ide? Rale yon kat sipriz — ou ka toujou chanje.",
   },
   reader: {
+    narrationFallback: "Lekti a vwa wo RÈVORA a pa disponib kounye a: n ap li l ak vwa navigatè a.",
     prevPage: "Paj anvan", nextPage: "Paj apre",
     cover: "Kouvèti", page: "Paj", of: "sou", fullscreen: "Plen ekran", exitFullscreen: "Kite plen ekran", textSize: "Gwosè tèks",
     listen: "Koute", stop: "Kanpe", narrationOff: "Narasyon poko konfigire", browserVoice: "Vwa navigatè a (sentèz lokal, se pa yon sèvis RÈVORA)",

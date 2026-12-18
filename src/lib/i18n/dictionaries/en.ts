@@ -70,6 +70,7 @@ const en: Dict = {
     sparkHint: "No idea? Draw a surprise card — you can always change it.",
   },
   reader: {
+    narrationFallback: "RÈVORA narration is unavailable right now: reading with the browser's voice.",
     prevPage: "Previous page", nextPage: "Next page",
     cover: "Cover", page: "Page", of: "of", fullscreen: "Full screen", exitFullscreen: "Exit full screen", textSize: "Text size",
     listen: "Listen", stop: "Stop", narrationOff: "Narration not configured", browserVoice: "Browser voice (local speech synthesis, not a RÈVORA service)",

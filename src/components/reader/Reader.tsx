@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BookContent, HeroAppearance } from "@/lib/content/types";
 import { computePath, pageText, type Decisions } from "@/lib/engine/assemble";
+import { narrationText } from "@/lib/engine/narration";
 import type { Dict } from "@/lib/i18n";
 import { Scene } from "@/components/art/Scene";
 import { StoryCover } from "@/components/ui/StoryCover";
@@ -47,6 +48,7 @@ export function Reader(props: {
   const [saved, setSaved] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [warning, setWarning] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const touchX = useRef<number | null>(null);
@@ -146,36 +148,44 @@ export function Reader(props: {
     else await rootRef.current?.requestFullscreen?.().catch(() => {});
   }
 
-  function textOf(): string {
-    if (item.kind === "cover") return `${content.title}. ${content.subtitle}`;
-    if (item.kind === "page" && page) return `${pageText(page, decisions)} ${page.choice && !decisions[page.choice.key] ? `${page.choice.prompt} ${page.choice.options.map((o) => o.label).join(", ")}` : ""}`;
-    if (item.kind === "magic") return content.behindMagic.map((b) => `${b.title}. ${b.body}`).join(" ");
-    return t.theEnd;
-  }
-
-  async function speak() {
-    if (speaking) return stopSpeech();
-    const text = textOf();
-    if (props.narration && bookId) {
-      setSpeaking(true);
-      const res = await fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ bookId, text }) });
-      if (!res.ok) return setSpeaking(false);
-      const url = URL.createObjectURL(await res.blob());
-      const audio = new Audio(url);
-      audioRef.current = audio;
-      audio.onended = () => setSpeaking(false);
-      await audio.play();
-      return;
-    }
-    if (!("speechSynthesis" in window)) return;
+  function speakWithBrowser(text: string) {
+    if (!("speechSynthesis" in window)) return setSpeaking(false);
     const u = new SpeechSynthesisUtterance(text);
     u.lang = props.speechLang;
     const voice = window.speechSynthesis.getVoices().find((v) => v.lang.startsWith(props.speechLang.slice(0, 2)));
     if (voice) u.voice = voice;
     u.rate = 0.92;
     u.onend = () => setSpeaking(false);
+    u.onerror = () => setSpeaking(false);
     setSpeaking(true);
     window.speechSynthesis.speak(u);
+  }
+
+  async function speak() {
+    if (speaking) return stopSpeech();
+    const text = narrationText(content, item, decisions, t.theEnd);
+    if (!text) return;
+    if (props.narration && bookId) {
+      setSpeaking(true);
+      try {
+        const res = await fetch("/api/tts", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ bookId, part: item, decisions }),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        const url = URL.createObjectURL(await res.blob());
+        const audio = new Audio(url);
+        audioRef.current = audio;
+        audio.onended = () => { setSpeaking(false); URL.revokeObjectURL(url); };
+        await audio.play();
+        return;
+      } catch {
+        // Service indisponible (voix manquante, quota, réseau…) : on le dit et on bascule sur la voix du navigateur.
+        setNotice(t.narrationFallback);
+        setSpeaking(false);
+      }
+    }
+    speakWithBrowser(text);
   }
 
   const pageNumber = item.kind === "page" ? path.indexOf(item.id) + 1 : null;
@@ -194,6 +204,13 @@ export function Reader(props: {
         <div role="status" className="mb-4 flex items-start justify-between gap-3 rounded-2xl border border-or/40 bg-or/10 px-4 py-3 text-sm no-print">
           <span>⚠ {warning}</span>
           <button type="button" className="text-or" onClick={() => setWarning(null)} aria-label="OK">✕</button>
+        </div>
+      )}
+
+      {notice && (
+        <div role="status" className="mb-4 flex items-start justify-between gap-3 rounded-2xl border border-or/30 bg-or/10 px-4 py-2 text-sm no-print">
+          <span>♪ {notice}</span>
+          <button type="button" className="text-or" onClick={() => setNotice(null)} aria-label="OK">✕</button>
         </div>
       )}
 
