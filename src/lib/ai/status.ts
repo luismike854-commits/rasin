@@ -48,7 +48,7 @@ export function integrationStatus(): IntegrationStatus[] {
     },
     {
       key: "storage", configured: has(env.S3_BUCKET) && has(env.S3_ACCESS_KEY_ID), provider: has(env.S3_BUCKET) ? `S3 (${env.S3_BUCKET})` : "Disque local (développement)",
-      note: "Utilisé pour les illustrations IA et la narration audio.",
+      note: "Utilisé pour les illustrations IA (formule Famille). La narration audio est transmise directement au lecteur, sans être stockée. Sans S3 : disque local, effacé à chaque déploiement sur Render.",
     },
   ];
 }
