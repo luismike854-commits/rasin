@@ -1,0 +1,44 @@
+{
+  "name": "revora",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RÈVORA — Une enfance, des racines, mille mondes. Livres illustrés interactifs et personnalisés ancrés dans le merveilleux haïtien.",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start -p ${PORT:-3000}",
+    "lint": "tsc --noEmit",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:setup": "npm run db:migrate && npm run db:seed",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "@aws-sdk/client-s3": "^3.1193.0",
+    "bcryptjs": "^3.0.3",
+    "next": "^15.5.31",
+    "pg": "^8.23.1",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "stripe": "^23.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^3.4.19",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
+  }
+}

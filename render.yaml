@@ -1,0 +1,64 @@
+# Déploiement Render (Blueprint) — voir docs/DEPLOYMENT.md
+databases:
+  - name: revora-db
+    plan: basic-256mb
+    databaseName: revora
+    user: revora
+
+services:
+  - type: web
+    name: revora
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run build
+    preDeployCommand: npm run db:migrate && npm run db:seed
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: revora-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "false"            # connexion interne Render ; "true" pour une base externe
+      - key: APP_URL
+        sync: false               # ex. https://revora.onrender.com
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false               # 12 caractères minimum
+      - key: SEED_DEMO
+        value: "false"
+      # --- Intégrations facultatives (laisser vides = mode démonstration signalé) ---
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: AI_STORY_MODEL
+        value: claude-opus-5-5
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: AI_IMAGES_ENABLED
+        value: "false"
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false               # sk_test_… d'abord
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_PRICE_REVEUR
+        sync: false
+      - key: STRIPE_PRICE_FAMILLE
+        sync: false
+      - key: STRIPE_LIVE_ENABLED
+        value: "false"
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false

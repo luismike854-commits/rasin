@@ -1,0 +1,60 @@
+import { z } from "zod";
+import { COMPANIONS, HAIR_STYLES, OUTFITS, ACCESSORIES, PERSONALITIES, TALENTS } from "@/lib/content/options";
+import type { HeroAppearance, HeroInput, ReferenceSheet } from "@/lib/content/types";
+
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+
+export const heroInputSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(24)
+    // prénom ou surnom : lettres, espaces, tirets, apostrophes uniquement (pas d'e-mail, de numéro…)
+    .regex(/^[\p{L}][\p{L}' -]*$/u, "Prénom invalide"),
+  age: z.number().int().min(2).max(14),
+  appearance: z.object({
+    skin: hex,
+    hair: z.enum(HAIR_STYLES.map((h) => h.id) as [HeroAppearance["hair"], ...HeroAppearance["hair"][]]),
+    hairColor: hex,
+    outfit: z.enum(OUTFITS.map((o) => o.id) as [HeroAppearance["outfit"], ...HeroAppearance["outfit"][]]),
+    outfitColor: hex,
+    accessory: z.enum(ACCESSORIES.map((a) => a.id) as [HeroAppearance["accessory"], ...HeroAppearance["accessory"][]]),
+  }),
+  personality: z.enum(PERSONALITIES.map((p) => p.id) as [string, ...string[]]),
+  talents: z.array(z.enum(TALENTS.map((t) => t.id) as [string, ...string[]])).min(1).max(3),
+  companion: z.enum(COMPANIONS.map((c) => c.id) as [string, ...string[]]),
+});
+
+const HAIR_EN: Record<HeroAppearance["hair"], string> = {
+  afro: "a round afro", puffs: "two afro puffs", braids: "long braids with gold beads", coils: "short coily hair",
+  locs: "shoulder-length locs", bantu: "bantu knots", headwrap: "a colorful madras headwrap (mouchwa)",
+};
+const OUTFIT_EN: Record<HeroAppearance["outfit"], string> = {
+  karabela: "a karabela outfit with lace trim", overalls: "inventor overalls with pockets", tunic: "an embroidered tunic",
+  explorer: "an explorer jacket", dress: "a ruffled dress", shirt: "a flower-print shirt",
+};
+const ACC_EN: Record<HeroAppearance["accessory"], string> = {
+  none: "", glasses: "round glasses", strawhat: "a woven straw hat", headband: "a headband", scarf: "a scarf with stars", backpack: "a small adventure backpack",
+};
+
+/** Construit la fiche de référence visuelle d'un héros (stockée et réutilisée pour chaque illustration). */
+export function buildReferenceSheet(input: HeroInput): ReferenceSheet {
+  const a = input.appearance;
+  const companion = COMPANIONS.find((c) => c.id === input.companion);
+  const parts = [
+    `${input.name}, a ${input.age}-year-old Afro-Caribbean Haitian child`,
+    `skin tone ${a.skin}`,
+    `${HAIR_EN[a.hair]} (hair color ${a.hairColor})`,
+    `wearing ${OUTFIT_EN[a.outfit]} in ${a.outfitColor}`,
+    ACC_EN[a.accessory] && `with ${ACC_EN[a.accessory]}`,
+    companion && `always accompanied by ${companion.name}, ${companion.kind.en}`,
+  ].filter(Boolean);
+  return {
+    version: 1,
+    name: input.name,
+    appearance: a,
+    companion: input.companion,
+    promptEn: `${parts.join(", ")}. Warm, detailed children's book illustration, consistent character design, no text.`,
+  };
+}

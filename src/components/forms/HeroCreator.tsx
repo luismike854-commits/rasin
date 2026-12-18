@@ -1,0 +1,177 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { HeroAvatar } from "@/components/art/HeroFigure";
+import { CompanionAvatar } from "@/components/art/CompanionFigure";
+import {
+  ACCESSORIES, COMPANIONS, HAIR_COLORS, HAIR_STYLES, OUTFIT_COLORS, OUTFITS, PERSONALITIES, SKIN_TONES, TALENTS,
+} from "@/lib/content/options";
+import type { HeroInput } from "@/lib/content/types";
+import { buildReferenceSheet } from "@/lib/engine/hero";
+import { tr, type Locale } from "@/lib/i18n/locales";
+import type { Dict } from "@/lib/i18n/dictionaries/fr";
+
+export const DEFAULT_HERO: HeroInput = {
+  name: "", age: 7,
+  appearance: { skin: "#8D5A3B", hair: "puffs", hairColor: "#1B1210", outfit: "karabela", outfitColor: "#6950B5", accessory: "none" },
+  personality: "curious", talents: ["drawing"], companion: "zanzi",
+};
+
+type Child = { id: string; nickname: string };
+
+function Swatches({ colors, value, onChange, label }: { colors: string[]; value: string; onChange: (c: string) => void; label: string }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
+      {colors.map((c) => (
+        <button key={c} type="button" role="radio" aria-checked={value === c} aria-label={c} onClick={() => onChange(c)}
+          className={`h-9 w-9 rounded-full border-2 transition ${value === c ? "scale-110 border-or ring-2 ring-or/40" : "border-white/20"}`} style={{ background: c }} />
+      ))}
+    </div>
+  );
+}
+
+export function HeroCreator({ t, locale, initial, heroId, childrenProfiles }: {
+  t: Dict; locale: Locale; initial?: HeroInput & { childId?: string | null }; heroId?: string; childrenProfiles: Child[];
+}) {
+  const [hero, setHero] = useState<HeroInput>(initial ?? DEFAULT_HERO);
+  const [childId, setChildId] = useState<string | null>(initial?.childId ?? childrenProfiles[0]?.id ?? null);
+  const [step, setStep] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const sheet = useMemo(() => buildReferenceSheet({ ...hero, name: hero.name || "…" }), [hero]);
+  const a = hero.appearance;
+  const setA = (patch: Partial<HeroInput["appearance"]>) => setHero((h) => ({ ...h, appearance: { ...h.appearance, ...patch } }));
+  const steps = [t.hero.stepLook, t.hero.stepSoul, t.hero.stepFriend];
+
+  function toggleTalent(id: string) {
+    setHero((h) => {
+      const has = h.talents.includes(id);
+      if (has) return h.talents.length > 1 ? { ...h, talents: h.talents.filter((x) => x !== id) } : h;
+      return h.talents.length < 3 ? { ...h, talents: [...h.talents, id] } : h;
+    });
+  }
+
+  async function save() {
+    setBusy(true);
+    setError(null);
+    const res = await fetch(heroId ? `/api/heroes/${heroId}` : "/api/heroes", {
+      method: heroId ? "PUT" : "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...hero, childId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setBusy(false);
+    if (!res.ok) return setError(data.message ?? t.common.error);
+    window.location.href = `/creer?hero=${data.id}`;
+  }
+
+  const nameValid = /^[\p{L}][\p{L}' -]*$/u.test(hero.name.trim()) && hero.name.trim().length <= 24;
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,380px)_1fr]">
+      <aside className="lg:sticky lg:top-24 lg:self-start">
+        <div className="card relative overflow-hidden p-6 text-center">
+          <div className="absolute inset-0 bg-gradient-to-b from-violet/30 to-transparent" aria-hidden="true" />
+          <div className="relative flex items-end justify-center gap-2">
+            <HeroAvatar a={a} size={220} />
+            <div className="mb-6 animate-float"><CompanionAvatar id={hero.companion} size={72} /></div>
+          </div>
+          <p className="relative mt-2 font-display text-2xl text-or">{hero.name || "…"}</p>
+          <p className="relative text-sm text-creme/70">{hero.age} · {tr(PERSONALITIES.find((p) => p.id === hero.personality)!.label, locale)}</p>
+        </div>
+        <details className="card mt-4 p-4 text-sm">
+          <summary className="cursor-pointer font-semibold text-or">{t.hero.sheet}</summary>
+          <p className="mt-2 text-creme/70">{t.hero.sheetNote}</p>
+          <code className="mt-3 block whitespace-pre-wrap rounded-lg bg-black/30 p-3 text-xs text-creme/80">{sheet.promptEn}</code>
+        </details>
+      </aside>
+
+      <div>
+        <ol className="mb-6 flex gap-2" aria-label="Étapes">
+          {steps.map((s, i) => (
+            <li key={s}><button type="button" onClick={() => setStep(i)} className={`chip ${i === step ? "border-or bg-or/15 text-or" : "text-creme/70"}`} aria-current={i === step ? "step" : undefined}>{i + 1}. {s}</button></li>
+          ))}
+        </ol>
+
+        {step === 0 && (
+          <div className="card space-y-6 p-6">
+            <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
+              <label className="block"><span className="label text-creme/80">{t.hero.name}</span>
+                <input className="input" value={hero.name} maxLength={24} autoComplete="off" onChange={(e) => setHero({ ...hero, name: e.target.value })} aria-invalid={!!hero.name && !nameValid} /></label>
+              <label className="block"><span className="label text-creme/80">{t.hero.age}</span>
+                <select className="input" value={hero.age} onChange={(e) => setHero({ ...hero, age: Number(e.target.value) })}>
+                  {Array.from({ length: 13 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{n}</option>)}
+                </select></label>
+            </div>
+            <p className="text-xs text-creme/60">🔒 {t.hero.privacy}</p>
+            <div><span className="label text-creme/80">{t.hero.skin}</span><Swatches colors={SKIN_TONES} value={a.skin} onChange={(skin) => setA({ skin })} label={t.hero.skin} /></div>
+            <div><span className="label text-creme/80">{t.hero.hair}</span>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                {HAIR_STYLES.map((h) => (
+                  <button key={h.id} type="button" className="choice-tile p-2" data-active={a.hair === h.id} onClick={() => setA({ hair: h.id })}>
+                    <HeroAvatar a={{ ...a, hair: h.id, accessory: "none" }} size={70} /><span className="text-xs">{tr(h.label, locale)}</span>
+                  </button>
+                ))}
+              </div></div>
+            <div><span className="label text-creme/80">{t.hero.hairColor}</span><Swatches colors={HAIR_COLORS} value={a.hairColor} onChange={(hairColor) => setA({ hairColor })} label={t.hero.hairColor} /></div>
+            <div><span className="label text-creme/80">{t.hero.outfit}</span>
+              <div className="grid grid-cols-3 gap-2">
+                {OUTFITS.map((o) => (
+                  <button key={o.id} type="button" className="choice-tile p-2" data-active={a.outfit === o.id} onClick={() => setA({ outfit: o.id })}>
+                    <HeroAvatar a={{ ...a, outfit: o.id }} size={70} /><span className="text-xs">{tr(o.label, locale)}</span>
+                  </button>
+                ))}
+              </div></div>
+            <div><span className="label text-creme/80">{t.hero.outfitColor}</span><Swatches colors={OUTFIT_COLORS} value={a.outfitColor} onChange={(outfitColor) => setA({ outfitColor })} label={t.hero.outfitColor} /></div>
+            <div><span className="label text-creme/80">{t.hero.accessory}</span>
+              <div className="flex flex-wrap gap-2">
+                {ACCESSORIES.map((x) => <button key={x.id} type="button" className="choice-tile px-3 py-2 text-sm" data-active={a.accessory === x.id} onClick={() => setA({ accessory: x.id })}>{tr(x.label, locale)}</button>)}
+              </div></div>
+          </div>
+        )}
+
+        {step === 1 && (
+          <div className="card space-y-6 p-6">
+            <div><span className="label text-creme/80">{t.hero.personality}</span>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {PERSONALITIES.map((p) => <button key={p.id} type="button" className="choice-tile px-3 py-3" data-active={hero.personality === p.id} onClick={() => setHero({ ...hero, personality: p.id })}>{tr(p.label, locale)}</button>)}
+              </div></div>
+            <div><span className="label text-creme/80">{t.hero.talents}</span>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {TALENTS.map((x) => <button key={x.id} type="button" className="choice-tile px-3 py-3" aria-pressed={hero.talents.includes(x.id)} data-active={hero.talents.includes(x.id)} onClick={() => toggleTalent(x.id)}>{tr(x.label, locale)}</button>)}
+              </div></div>
+            {childrenProfiles.length > 0 && (
+              <label className="block"><span className="label text-creme/80">{t.hero.child}</span>
+                <select className="input" value={childId ?? ""} onChange={(e) => setChildId(e.target.value || null)}>
+                  <option value="">{t.hero.noChild}</option>
+                  {childrenProfiles.map((c) => <option key={c.id} value={c.id}>{c.nickname}</option>)}
+                </select></label>
+            )}
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="card p-6">
+            <span className="label text-creme/80">{t.hero.companion}</span>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {COMPANIONS.map((c) => (
+                <button key={c.id} type="button" className="choice-tile flex-col p-4" data-active={hero.companion === c.id} onClick={() => setHero({ ...hero, companion: c.id })}>
+                  <CompanionAvatar id={c.id} size={64} />
+                  <span className="mt-2 font-semibold">{c.name}</span>
+                  <span className="text-xs text-creme/70">{tr(c.kind, locale)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {error && <p role="alert" className="mt-4 rounded-lg bg-red-500/20 px-4 py-2 text-sm text-red-100">{error}</p>}
+        <div className="mt-6 flex flex-wrap justify-between gap-3">
+          <button type="button" className="btn-ghost" disabled={step === 0} onClick={() => setStep(step - 1)}>← {t.common.previous}</button>
+          {step < 2
+            ? <button type="button" className="btn-violet" onClick={() => setStep(step + 1)}>{t.common.next} →</button>
+            : <button type="button" className="btn-gold" disabled={busy || !nameValid} onClick={save}>{busy ? "…" : `✦ ${t.hero.save}`}</button>}
+        </div>
+        {!nameValid && step === 2 && <p className="mt-2 text-right text-xs text-or">{t.hero.name} ?</p>}
+      </div>
+    </div>
+  );
+}
