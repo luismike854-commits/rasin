@@ -1,31 +1,24 @@
-import { randomUUID } from "node:crypto";
-import { HttpError, requireParentUnlocked } from "@/lib/server/auth";
-import { handler, ok } from "@/lib/server/http";
-import { query, tx } from "@/lib/server/db";
-import { getOwnedBook } from "@/lib/server/books";
-import { currentPlan, spendCredits } from "@/lib/server/credits";
-import { generateIllustration } from "@/lib/ai/image";
-import { isConfigured } from "@/lib/ai/status";
+import { after } from "next/server";
+import { requireParentUnlocked, requireUser } from "@/lib/server/auth";
+import { handler, ok, rateLimit } from "@/lib/server/http";
+import { illustrationOffer, runIllustrationJob, startIllustrationJob } from "@/lib/server/illustrations";
 
-const COST = 2;
+type Ctx = { params: Promise<{ id: string }> };
 
-/** Génère des illustrations IA pour toutes les pages (formule Famille, service configuré). */
-export const POST = handler(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+/** État : service configuré, formule, pages manquantes, coût, dernière génération (progression). */
+export const GET = handler(async (_req: Request, ctx: Ctx) => {
+  const user = await requireUser();
+  return ok(await illustrationOffer(user, (await ctx.params).id));
+});
+
+/**
+ * Lance la génération des illustrations manquantes (validation parentale obligatoire).
+ * Répond tout de suite ; la génération continue en arrière-plan et sa progression se lit avec GET.
+ */
+export const POST = handler(async (_req: Request, ctx: Ctx) => {
   const user = await requireParentUnlocked();
-  if (!isConfigured("images")) throw new HttpError(503, "not_configured", "La génération d'illustrations n'est pas configurée.");
-  const { plan } = await currentPlan(user.id);
-  if (!plan.data.aiIllustrations) throw new HttpError(403, "plan", "Disponible avec la formule Famille.");
-  const book = await getOwnedBook(user.id, (await ctx.params).id);
-  await tx((c) => spendCredits(c, user.id, COST, "ai_illustrations", `${book.id}:${randomUUID()}`));
-  const pages = [];
-  for (const p of book.content.pages) {
-    try {
-      const imageUrl = await generateIllustration({ bookId: book.id, pageId: p.id, scene: p.scene, pageText: p.text, sheet: book.hero_snapshot.referenceSheet });
-      pages.push({ ...p, imageUrl });
-    } catch {
-      pages.push(p);
-    }
-  }
-  await query("UPDATE books SET content = jsonb_set(content, '{pages}', $1::jsonb), updated_at = now() WHERE id = $2", [JSON.stringify(pages), book.id]);
-  return ok({ ok: true });
+  rateLimit(`illus:${user.id}`, 10, 60 * 60 * 1000);
+  const job = await startIllustrationJob(user, (await ctx.params).id);
+  after(() => runIllustrationJob(job.id).catch((e) => console.error("[illustrations] job", job.id, e)));
+  return ok({ job });
 });

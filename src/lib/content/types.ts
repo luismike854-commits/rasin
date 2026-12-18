@@ -106,7 +106,8 @@ export type HeroInput = {
 
 /** Fiche de référence persistée avec le héros : sert à la cohérence visuelle (SVG et IA). */
 export type ReferenceSheet = {
-  version: 1;
+  /** v1 : la description contenait le prénom ; v2 : description sans prénom. */
+  version: 1 | 2;
   name: string;
   appearance: HeroAppearance;
   companion: string;
@@ -134,6 +135,8 @@ export type ResolvedPage = {
   echoes?: Record<string, string>;
   /** URL d'illustration générée par IA (si disponible) — sinon rendu SVG. */
   imageUrl?: string;
+  /** Illustration masquée après un signalement, en attente de revue par l'équipe. */
+  hiddenImageUrl?: string;
 };
 
 export type BehindMagicItem = { slug: string; title: string; body: string; sources: CultureSource[]; reviewStatus: string };

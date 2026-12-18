@@ -4,6 +4,7 @@ import { CULTURE_ENTRIES } from "@/lib/content/culture";
 import { storySchema } from "@/lib/content/schema";
 import { assembleBook, computePath, pageText } from "@/lib/engine/assemble";
 import { buildReferenceSheet, heroInputSchema } from "@/lib/engine/hero";
+import { illustrationPrompt, stripName } from "@/lib/ai/image";
 import { LOCALES } from "@/lib/i18n/locales";
 import type { HeroInput } from "@/lib/content/types";
 
@@ -112,5 +113,21 @@ describe("héros", () => {
     expect(a).toEqual(b);
     expect(a.promptEn).toContain("two afro puffs");
     expect(a.promptEn).toContain("Zanzi");
+    expect(a.version).toBe(2);
+    expect(a.promptEn).not.toContain("Naïka"); // la description visuelle ne contient pas le prénom
+  });
+});
+
+describe("illustrations : aucune donnée personnelle envoyée", () => {
+  it("retire le prénom du texte, quelle que soit la casse, sans toucher aux autres mots", () => {
+    expect(stripName("Naïka monte. NAÏKA rit, naïka chante.", "Naïka")).toBe("the hero monte. the hero rit, the hero chante.");
+    expect(stripName("Lea et Leandre", "Lea")).toBe("the hero et Leandre");
+    expect(stripName("Jean-Paul (a.k.a. J.P.) arrive", "J.P.")).toBe("Jean-Paul (a.k.a. the hero) arrive");
+  });
+  it("le prompt d'image décrit le héros sans son prénom", () => {
+    const prompt = illustrationPrompt({ hero, scene: "taptap-sky", pageText: "Naïka grimpe dans le tap-tap avec Zanzi." });
+    expect(prompt).not.toMatch(/naïka/i);
+    expect(prompt).toContain("7-year-old");
+    expect(prompt).toContain("tap-tap");
   });
 });

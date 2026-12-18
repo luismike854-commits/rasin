@@ -4,7 +4,7 @@
  *   TEST_DATABASE_URL=postgres://revora:revora@localhost:5432/revora_test npm test
  */
 import { execSync } from "node:child_process";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 const url = process.env.TEST_DATABASE_URL;
 const d = url ? describe : describe.skip;
@@ -15,6 +15,7 @@ type Mods = {
   credits: typeof import("@/lib/server/credits");
   stripe: typeof import("@/lib/server/stripe");
   auth: typeof import("@/lib/server/auth");
+  illus: typeof import("@/lib/server/illustrations");
 };
 let m: Mods;
 let user: import("@/lib/server/auth").User;
@@ -31,6 +32,7 @@ d("parcours principal (base réelle)", () => {
     m = {
       db: await import("@/lib/server/db"), books: await import("@/lib/server/books"), credits: await import("@/lib/server/credits"),
       stripe: await import("@/lib/server/stripe"), auth: await import("@/lib/server/auth"),
+      illus: await import("@/lib/server/illustrations"),
     };
     const u = await m.db.one<{ id: string }>(
       "INSERT INTO users(email, password_hash, display_name, guardian_confirmed_at) VALUES ('p@test.local', $1, 'P', now()) RETURNING id",
@@ -101,5 +103,105 @@ d("parcours principal (base réelle)", () => {
     process.env.STRIPE_SECRET_KEY = "sk_test_x";
     expect(m.stripe.stripeMode()).toBe("test");
     process.env.STRIPE_SECRET_KEY = saved;
+  });
+  describe("illustrations IA", () => {
+    const PNG = Buffer.from("fake-png").toString("base64");
+    const prompts: string[] = [];
+    /** Simule l'API Images : `fail(n)` dit si le n-ième appel échoue. */
+    const mockImages = (fail: (n: number) => boolean) => {
+      let n = 0;
+      vi.stubGlobal("fetch", vi.fn(async (_url: string, init: { body: string }) => {
+        prompts.push(JSON.parse(init.body).prompt);
+        return fail(n++) ? new Response("err", { status: 500 }) : Response.json({ data: [{ b64_json: PNG }] });
+      }));
+    };
+    const pages = async (id: string) => (await m.books.getOwnedBook(user.id, id)).content.pages;
+    const newBook = async () => (await m.books.createBook(user, input())).id;
+
+    beforeAll(async () => {
+      process.env.OPENAI_API_KEY = "test-key";
+      process.env.AI_IMAGES_ENABLED = "true";
+      await m.credits.grantCredits(user.id, 40, "test", "grant-illus");
+    });
+    afterAll(() => { vi.unstubAllGlobals(); delete process.env.OPENAI_API_KEY; delete process.env.AI_IMAGES_ENABLED; });
+
+    it("réservé à la formule Famille, et seulement si le service est configuré", async () => {
+      const id = await newBook();
+      await expect(m.illus.startIllustrationJob(user, id)).rejects.toMatchObject({ status: 403 });
+      await m.db.query("UPDATE subscriptions SET plan_code = 'famille' WHERE user_id = $1", [user.id]);
+      delete process.env.AI_IMAGES_ENABLED;
+      await expect(m.illus.startIllustrationJob(user, id)).rejects.toMatchObject({ status: 503 });
+      process.env.AI_IMAGES_ENABLED = "true";
+    });
+
+    it("génère toutes les pages, débite 2 crédits et n'envoie jamais le prénom", async () => {
+      mockImages(() => false);
+      const id = await newBook();
+      const before = await m.credits.creditBalance(user.id);
+      const job = await m.illus.startIllustrationJob(user, id);
+      expect(await m.credits.creditBalance(user.id)).toBe(before - 2);
+      await expect(m.illus.startIllustrationJob(user, id)).rejects.toMatchObject({ status: 409 }); // déjà en cours
+      await m.illus.runIllustrationJob(job.id);
+      const done = await m.illus.latestJob(id);
+      expect(done).toMatchObject({ status: "done", done: job.total, failed: 0, refunded: false });
+      expect((await pages(id)).every((p) => p.imageUrl?.startsWith(`/api/files/books/${id}/`))).toBe(true);
+      expect(prompts.length).toBe(job.total);
+      for (const p of prompts) expect(p).not.toMatch(/tidou/i);
+      await expect(m.illus.startIllustrationJob(user, id)).rejects.toMatchObject({ status: 409 }); // rien à faire
+    });
+
+    it("rembourse les crédits si aucune illustration n'a pu être créée", async () => {
+      mockImages(() => true);
+      const id = await newBook();
+      const before = await m.credits.creditBalance(user.id);
+      const job = await m.illus.startIllustrationJob(user, id);
+      await m.illus.runIllustrationJob(job.id);
+      expect(await m.illus.latestJob(id)).toMatchObject({ status: "failed", done: 0, refunded: true });
+      expect(await m.credits.creditBalance(user.id)).toBe(before);
+      expect((await pages(id)).some((p) => p.imageUrl)).toBe(false);
+      // Après un remboursement, une nouvelle tentative est de nouveau payante.
+      expect((await m.illus.illustrationOffer(user, id)).cost).toBe(2);
+    });
+
+    it("échec partiel : pas de remboursement, et la reprise des pages manquantes est gratuite", async () => {
+      mockImages((n) => n === 0);
+      const id = await newBook();
+      const first = await m.illus.startIllustrationJob(user, id);
+      await m.illus.runIllustrationJob(first.id);
+      expect(await m.illus.latestJob(id)).toMatchObject({ status: "partial", failed: 1, refunded: false });
+      const before = await m.credits.creditBalance(user.id);
+      mockImages(() => false);
+      const retry = await m.illus.startIllustrationJob(user, id);
+      expect(retry).toMatchObject({ credits: 0, total: 1 });
+      await m.illus.runIllustrationJob(retry.id);
+      expect(await m.credits.creditBalance(user.id)).toBe(before);
+      expect((await pages(id)).every((p) => p.imageUrl)).toBe(true);
+    });
+
+    it("une génération interrompue est clôturée et remboursée", async () => {
+      const id = await newBook();
+      const before = await m.credits.creditBalance(user.id);
+      const job = await m.illus.startIllustrationJob(user, id);
+      await m.db.query("UPDATE illustration_jobs SET status = 'running', updated_at = now() - interval '1 hour' WHERE id = $1", [job.id]);
+      expect(await m.illus.latestJob(id)).toMatchObject({ status: "failed", refunded: true });
+      expect(await m.credits.creditBalance(user.id)).toBe(before);
+      expect(await m.credits.grantCredits(user.id, 2, "ai_illustrations_refund", job.id)).toBe(false); // jamais remboursé deux fois
+    });
+
+    it("un signalement masque l'illustration ; l'administration peut la rétablir", async () => {
+      const id = (await m.db.one<{ book_id: string }>("SELECT book_id FROM illustration_jobs WHERE status = 'done' LIMIT 1"))!.book_id;
+      const target = (await pages(id))[1];
+      expect(await m.illus.hidePageImage(id, target.id)).toBe(true);
+      let page = (await pages(id))[1];
+      expect(page.imageUrl).toBeUndefined();
+      expect(page.hiddenImageUrl).toBe(target.imageUrl);
+      expect(m.illus.pagesToIllustrate((await m.books.getOwnedBook(user.id, id)).content)).toEqual([]); // pas régénérée
+      expect(await m.illus.hidePageImage(id, target.id)).toBe(false);
+      expect(await m.illus.restorePageImage(id, target.id)).toBe(true);
+      page = (await pages(id))[1];
+      expect(page.imageUrl).toBe(target.imageUrl);
+      expect(page.hiddenImageUrl).toBeUndefined();
+      expect((await pages(id)).length).toBeGreaterThan(5); // les autres pages sont intactes
+    });
   });
 });

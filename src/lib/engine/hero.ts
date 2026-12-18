@@ -38,23 +38,31 @@ const ACC_EN: Record<HeroAppearance["accessory"], string> = {
   none: "", glasses: "round glasses", strawhat: "a woven straw hat", headband: "a headband", scarf: "a scarf with stars", backpack: "a small adventure backpack",
 };
 
-/** Construit la fiche de référence visuelle d'un héros (stockée et réutilisée pour chaque illustration). */
-export function buildReferenceSheet(input: HeroInput): ReferenceSheet {
+/**
+ * Description visuelle du héros, en anglais, pour les services d'illustration.
+ * Elle ne contient jamais le prénom : seules l'apparence choisie, l'âge et le compagnon sont transmis.
+ */
+export function heroVisualPrompt(input: Pick<HeroInput, "age" | "appearance" | "companion">): string {
   const a = input.appearance;
   const companion = COMPANIONS.find((c) => c.id === input.companion);
   const parts = [
-    `${input.name}, a ${input.age}-year-old Afro-Caribbean Haitian child`,
+    `The hero: a ${input.age}-year-old Afro-Caribbean Haitian child`,
     `skin tone ${a.skin}`,
     `${HAIR_EN[a.hair]} (hair color ${a.hairColor})`,
     `wearing ${OUTFIT_EN[a.outfit]} in ${a.outfitColor}`,
     ACC_EN[a.accessory] && `with ${ACC_EN[a.accessory]}`,
     companion && `always accompanied by ${companion.name}, ${companion.kind.en}`,
   ].filter(Boolean);
+  return `${parts.join(", ")}. Warm, detailed children's book illustration, consistent character design, no text.`;
+}
+
+/** Construit la fiche de référence visuelle d'un héros (stockée et réutilisée pour chaque illustration). */
+export function buildReferenceSheet(input: HeroInput): ReferenceSheet {
   return {
-    version: 1,
+    version: 2,
     name: input.name,
-    appearance: a,
+    appearance: input.appearance,
     companion: input.companion,
-    promptEn: `${parts.join(", ")}. Warm, detailed children's book illustration, consistent character design, no text.`,
+    promptEn: heroVisualPrompt(input),
   };
 }
