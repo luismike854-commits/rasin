@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: radial-gradient(1200px 600px at 80% -10%, rgba(105, 80, 181, 0.35), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(74, 155, 152, 0.18), transparent 60%), #17152D;
+  color: #F5E7CF;
+  min-height: 100vh;
+}
+
+@layer components {
+  .container-r { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-or disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-gold { @apply btn bg-or text-nuit shadow-[0_6px_24px_-6px_rgba(226,188,123,.6)] hover:bg-or-light; }
+  .btn-violet { @apply btn bg-violet text-creme hover:bg-violet-light; }
+  .btn-ghost { @apply btn border border-creme/25 text-creme hover:border-or hover:text-or; }
+  .btn-danger { @apply btn border border-red-300/40 text-red-200 hover:bg-red-500/20; }
+  .card { @apply rounded-3xl border border-creme/10 bg-nuit-700/70 shadow-[0_20px_60px_-30px_rgba(0,0,0,.8)] backdrop-blur; }
+  .card-paper { @apply rounded-3xl bg-creme text-nuit shadow-[0_20px_60px_-25px_rgba(0,0,0,.8)]; }
+  .label { @apply mb-1.5 block text-xs font-bold uppercase tracking-[.14em] text-or/90; }
+  .input { @apply w-full rounded-2xl border border-creme/15 bg-nuit-900/70 px-4 py-3 text-creme placeholder:text-creme/40 focus:border-or focus:outline-none; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-creme/15 px-3 py-1 text-xs font-semibold; }
+  .h-display { @apply font-display font-semibold tracking-tight; }
+  .ornament { @apply flex items-center gap-3 text-or/80; }
+  .ornament::before, .ornament::after { content: ""; @apply h-px flex-1 bg-gradient-to-r from-transparent via-or/50 to-transparent; }
+  .choice-tile { @apply relative flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-creme/10 bg-nuit-900/50 p-3 text-center text-sm font-semibold transition hover:border-or/60 hover:bg-nuit-600/60; }
+  .choice-tile[data-active="true"] { @apply border-or bg-violet/30 shadow-[0_0_0_4px_rgba(226,188,123,.15)]; }
+}
+
+.book-text { font-family: var(--font-display), Georgia, serif; }
+
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  body { background: #fff !important; color: #17152D !important; }
+  .no-print { display: none !important; }
+  .print-page { page-break-after: always; break-after: page; height: 100vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
