@@ -1,7 +1,9 @@
 # Déploiement Render (Blueprint) — voir docs/DEPLOYMENT.md
+# Offre GRATUITE : la base gratuite est effacée 30 jours après sa création (+14 jours de grâce),
+# le site s'endort après 15 min sans visite. Pour passer au payant : voir docs/DEPLOYMENT.md.
 databases:
   - name: revora-db
-    plan: basic-256mb
+    plan: free                  # payant : basic-256mb
     databaseName: revora
     user: revora
 
@@ -9,10 +11,11 @@ services:
   - type: web
     name: revora
     runtime: node
-    plan: starter
+    plan: free                  # payant : starter
     buildCommand: npm ci && npm run build
-    preDeployCommand: npm run db:migrate && npm run db:seed
-    startCommand: npm run start
+    # Render ne lance pas preDeployCommand sur un service gratuit : migrations et seed
+    # (idempotents) passent donc au démarrage.
+    startCommand: npm run db:migrate && npm run db:seed && npm run start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
