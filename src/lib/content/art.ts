@@ -57,6 +57,21 @@ export const PAINTED_SCENES: Partial<Record<SceneKey, PaintedScene>> = {
   "citadel-mountain": { mood: "day", src: "/art/decors/citadel-mountain.webp", hero: box(0.4, 0.54), companion: comp(0.56, 0.72) },
   "citadel-inside": { mood: "day", src: "/art/decors/citadel-inside.webp", hero: box(0.38, 0.54), companion: comp(0.54, 0.72) },
   "citadel-summit": { mood: "day", src: "/art/decors/citadel-summit.webp", hero: box(0.53, 0.54), companion: comp(0.69, 0.72) },
+  // La Gingerbread qui poussait la nuit : maison imaginaire, inspirée des vraies Gingerbread.
+  "gingerbread-night": { mood: "night", src: "/art/decors/gingerbread-night.webp", hero: box(0.45, 0.52), companion: comp(0.61, 0.7) },
+  "gingerbread-growing": { mood: "night", src: "/art/decors/gingerbread-growing.webp", hero: box(0.43, 0.54), companion: comp(0.59, 0.72) },
+  "gingerbread-rain": { mood: "night", src: "/art/decors/gingerbread-rain.webp", hero: box(0.43, 0.52), companion: comp(0.59, 0.7) },
+  "moon-balcony": { mood: "night", src: "/art/decors/moon-balcony.webp", hero: box(0.33, 0.52), companion: comp(0.49, 0.7) },
+  // Le Livre que personne n'a encore écrit : la ville future est une vision de fiction.
+  "blank-book": {
+    mood: "night", src: "/art/decors/blank-book.webp", hero: box(0.25, 0.52), companion: comp(0.41, 0.7),
+    cover: { hero: box(0.36, 0.56), companion: comp(0.52, 0.76, 0.09, 0.15) },
+  },
+  "future-city": { mood: "day", src: "/art/decors/future-city.webp", hero: box(0.18, 0.55), companion: comp(0.34, 0.73) },
+  // Les Oiseaux de fer de Noailles : atelier et sculptures fictifs, inspirés du fer découpé.
+  "noailles-workshop": { mood: "day", src: "/art/decors/noailles-workshop.webp", hero: box(0.37, 0.52), companion: comp(0.53, 0.7) },
+  "iron-birds-sky": { mood: "night", src: "/art/decors/iron-birds-sky.webp", hero: box(0.32, 0.53), companion: comp(0.48, 0.71) },
+  "iron-birds-sea": { mood: "night", src: "/art/decors/iron-birds-sea.webp", hero: box(0.23, 0.54), companion: comp(0.39, 0.72) },
 };
 
 export function paintedScene(scene: SceneKey, story?: string): PaintedScene | null {
@@ -72,6 +87,9 @@ export const PAINTED_COVERS: Record<string, string> = {
   "le-tap-tap-des-etoiles": "/art/covers/le-tap-tap-des-etoiles.webp",
   "le-manguier-aux-mille-souvenirs": "/art/covers/le-manguier-aux-mille-souvenirs.webp",
   "le-secret-de-la-citadelle": "/art/covers/le-secret-de-la-citadelle.webp",
+  "la-gingerbread-qui-poussait-la-nuit": "/art/covers/la-gingerbread-qui-poussait-la-nuit.webp",
+  "le-livre-que-personne-n-a-encore-ecrit": "/art/covers/le-livre-que-personne-n-a-encore-ecrit.webp",
+  "les-oiseaux-de-fer-de-noailles": "/art/covers/les-oiseaux-de-fer-de-noailles.webp",
 };
 
 /** Compagnons peints : deux poses, détourées. */
