@@ -50,6 +50,7 @@ const fr = {
   },
   hero: {
     title: "Créateur de héros", intro: "Dessine le héros de tes aventures. Pas besoin de photo : tout est illustré.",
+    drawnPreview: "Style dessiné", colorsHint: "Les couleurs de cheveux et de tenue s’appliquent aux livres dessinés ; les livres peints gardent celles de l’illustration.", accessoryHint: "Dans les livres peints, seuls les lunettes et le chapeau de paille apparaissent pour l’instant.",
     privacy: "Nous ne demandons ni photo, ni nom de famille, ni date de naissance. Un prénom ou un surnom suffit.",
     name: "Prénom ou surnom", age: "Âge", appearance: "Apparence", skin: "Teint", hair: "Coiffure", hairColor: "Couleur des cheveux",
     outfit: "Tenue", outfitColor: "Couleur de la tenue", accessory: "Accessoire", personality: "Personnalité", talents: "Talents (jusqu'à 3)",

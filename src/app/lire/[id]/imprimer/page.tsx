@@ -67,7 +67,7 @@ export default async function PrintPage({ params }: { params: Promise<{ id: stri
     <div className="bg-white text-nuit">
       <PrintTrigger label={t.reader.exportPdf} hint={t.reader.printHint} />
       <section className="print-page mx-auto grid max-w-5xl place-items-center p-8">
-        <div className="w-[420px]"><StoryCover title={book.content.title} subtitle={book.content.subtitle} scene={book.content.coverScene} theme={book.content.theme} hero={hero.appearance} companion={hero.companion} size="lg" /></div>
+        <div className="w-[420px]"><StoryCover slug={book.story_slug} title={book.content.title} subtitle={book.content.subtitle} scene={book.content.coverScene} theme={book.content.theme} hero={hero.appearance} companion={hero.companion} size="lg" /></div>
       </section>
       {path.map((pid, i) => {
         const p = book.content.pages.find((x) => x.id === pid)!;
@@ -78,7 +78,7 @@ export default async function PrintPage({ params }: { params: Promise<{ id: stri
               // eslint-disable-next-line @next/next/no-img-element
               <img src={p.imageUrl} alt="" className="w-full rounded-2xl" />
             ) : (
-              <Scene scene={p.scene} hero={hero.appearance} companion={hero.companion} className="w-full rounded-2xl" />
+              <Scene scene={p.scene} story={book.story_slug} hero={hero.appearance} companion={hero.companion} className="w-full rounded-2xl" />
             )}
             <div>
               <p className="book-text text-xl leading-relaxed">{pageText(p, decisions)}</p>

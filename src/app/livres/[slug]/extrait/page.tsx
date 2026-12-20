@@ -23,7 +23,7 @@ export default async function SamplePage({ params }: { params: Promise<{ slug: s
   return (
     <div className="container-r py-8">
       <Reader
-        content={content} hero={SAMPLE_HERO} companion="zanzi" heroName={heroName} labels={t.reader}
+        content={content} storySlug={slug} hero={SAMPLE_HERO} companion="zanzi" heroName={heroName} labels={t.reader}
         speechLang={LOCALE_META[locale].speechLang} narration={false} aiMode={false} demoLabel={t.common.demoEngine}
         sample={{ banner: t.reader.sampleBanner, ctaHref: user ? `/creer?story=${slug}` : "/inscription", ctaLabel: user ? t.catalog.personalize : t.nav.signup }}
       />

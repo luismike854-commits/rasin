@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { HeroAvatar } from "@/components/art/HeroFigure";
+import { PAINTED_ACCESSORIES } from "@/lib/content/art";
 import { CompanionAvatar } from "@/components/art/CompanionFigure";
 import {
   ACCESSORIES, COMPANIONS, HAIR_COLORS, HAIR_STYLES, OUTFIT_COLORS, OUTFITS, PERSONALITIES, SKIN_TONES, TALENTS,
@@ -76,6 +77,9 @@ export function HeroCreator({ t, locale, initial, heroId, childrenProfiles }: {
           </div>
           <p className="relative mt-2 font-display text-2xl text-or">{hero.name || "…"}</p>
           <p className="relative text-sm text-creme/70">{hero.age} · {tr(PERSONALITIES.find((p) => p.id === hero.personality)!.label, locale)}</p>
+          <div className="relative mt-3 flex items-center justify-center gap-2 text-xs text-creme/60" data-drawn-preview>
+            <HeroAvatar a={a} size={34} drawn /><span>{t.hero.drawnPreview}</span>
+          </div>
         </div>
         <details className="card mt-4 p-4 text-sm">
           <summary className="cursor-pointer font-semibold text-or">{t.hero.sheet}</summary>
@@ -120,11 +124,13 @@ export function HeroCreator({ t, locale, initial, heroId, childrenProfiles }: {
                   </button>
                 ))}
               </div></div>
-            <div><span className="label text-creme/80">{t.hero.outfitColor}</span><Swatches colors={OUTFIT_COLORS} value={a.outfitColor} onChange={(outfitColor) => setA({ outfitColor })} label={t.hero.outfitColor} /></div>
+            <div><span className="label text-creme/80">{t.hero.outfitColor}</span><Swatches colors={OUTFIT_COLORS} value={a.outfitColor} onChange={(outfitColor) => setA({ outfitColor })} label={t.hero.outfitColor} />
+              <p className="mt-1 text-xs text-creme/60">{t.hero.colorsHint}</p></div>
             <div><span className="label text-creme/80">{t.hero.accessory}</span>
               <div className="flex flex-wrap gap-2">
                 {ACCESSORIES.map((x) => <button key={x.id} type="button" className="choice-tile px-3 py-2 text-sm" data-active={a.accessory === x.id} onClick={() => setA({ accessory: x.id })}>{tr(x.label, locale)}</button>)}
-              </div></div>
+              </div>
+              {!PAINTED_ACCESSORIES.includes(a.accessory) && a.accessory !== "none" && <p className="mt-1 text-xs text-creme/60">{t.hero.accessoryHint}</p>}</div>
           </div>
         )}
 

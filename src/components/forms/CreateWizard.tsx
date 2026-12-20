@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { HeroAvatar } from "@/components/art/HeroFigure";
 import { StoryCover } from "@/components/ui/StoryCover";
+import { PAINTED_OBJECTS } from "@/lib/content/art";
 import { LENGTHS, MAGIC_OBJECTS, PLACES, POWERS } from "@/lib/content/options";
 import type { AgeBand, BookLength, HeroAppearance, SceneKey, StoryDefinition } from "@/lib/content/types";
 import { LOCALES, LOCALE_META, tr, type Locale } from "@/lib/i18n/locales";
@@ -132,7 +133,7 @@ export function CreateWizard(props: {
           <div className="mt-6 grid grid-cols-2 gap-5 lg:grid-cols-3">
             {shownStories.map((s) => (
               <button key={s.slug} type="button" onClick={() => chooseStory(s.slug)} className={`rounded-[1.7rem] text-left transition hover:-translate-y-1 ${s.slug === slug ? "ring-4 ring-or" : ""}`}>
-                <StoryCover title={s.title} subtitle={s.tagline} scene={s.coverScene} theme={s.theme} hero={hero?.appearance} companion={hero?.companion} size="sm"
+                <StoryCover slug={s.slug} title={s.title} subtitle={s.tagline} scene={s.coverScene} theme={s.theme} hero={hero?.appearance} companion={hero?.companion} size="sm"
                   badge={hero && !s.ageBands.includes(hero.ageBand) ? `${t.common.ages} ${s.ageBands.join(", ")}` : undefined} />
               </button>
             ))}
@@ -164,7 +165,10 @@ export function CreateWizard(props: {
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
               {MAGIC_OBJECTS.map((o) => (
                 <button key={o.id} type="button" className="choice-tile p-3" data-active={objectId === o.id} onClick={() => setObjectId(o.id)}>
-                  <span className="text-3xl" aria-hidden="true">{o.glyph}</span><span className="text-xs">{tr(o.label, locale)}</span>
+                  {PAINTED_OBJECTS[o.id]
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={PAINTED_OBJECTS[o.id]} alt="" aria-hidden="true" className="mx-auto h-14 w-14 object-contain" />
+                    : <span className="text-3xl" aria-hidden="true">{o.glyph}</span>}<span className="text-xs">{tr(o.label, locale)}</span>
                 </button>
               ))}
             </div></fieldset>
@@ -183,7 +187,7 @@ export function CreateWizard(props: {
 
       {step === 3 && story && hero && (
         <section className="grid gap-8 lg:grid-cols-[minmax(0,340px)_1fr]">
-          <StoryCover title={story.title} subtitle={story.tagline} scene={story.coverScene} theme={story.theme} hero={hero.appearance} companion={hero.companion} />
+          <StoryCover slug={story.slug} title={story.title} subtitle={story.tagline} scene={story.coverScene} theme={story.theme} hero={hero.appearance} companion={hero.companion} />
           <div className="space-y-6">
             <fieldset><legend className="label text-creme/80">{t.create.length}</legend>
               <div className="grid grid-cols-3 gap-3">

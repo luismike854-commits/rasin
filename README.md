@@ -58,6 +58,7 @@ Avec `SEED_DEMO=true` : compte parent de démonstration `demo@revora.test` / `re
 - [docs/CONTENT.md](docs/CONTENT.md) — écrire et importer une aventure, étendre le catalogue à 100+ livres
 - [docs/CHILD_SAFETY.md](docs/CHILD_SAFETY.md) — protection des enfants et vie privée
 - [docs/CULTURAL_REVIEW.md](docs/CULTURAL_REVIEW.md) — charte culturelle et processus de validation
+- [docs/ART.md](docs/ART.md) — illustrations peintes : provenance, héros en calques, ajout de décors
 - [docs/ROADMAP.md](docs/ROADMAP.md) — évolutions prévues (BD, livres audio, impression…)
 
 Stack : Next.js 15 (App Router) · TypeScript · Tailwind CSS · PostgreSQL (`pg`, migrations SQL) · Stripe · S3 · API d'IA interchangeables.

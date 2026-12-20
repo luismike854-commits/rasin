@@ -46,7 +46,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             return (
               <li key={b.id} className="flex flex-col">
                 <Link href={`/lire/${b.id}`} className="block transition hover:-translate-y-1">
-                  <StoryCover title={b.title} scene={b.cover_scene as SceneKey} theme={b.theme} hero={b.hero_snapshot.appearance} companion={b.hero_snapshot.companion} size="sm"
+                  <StoryCover slug={b.story_slug} title={b.title} scene={b.cover_scene as SceneKey} theme={b.theme} hero={b.hero_snapshot.appearance} companion={b.hero_snapshot.companion} size="sm"
                     badge={finished ? `✓ ${t.library.finished}` : started ? t.library.inProgress : undefined} />
                 </Link>
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-creme/60">

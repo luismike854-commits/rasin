@@ -1,4 +1,5 @@
 import { COMPANIONS } from "@/lib/content/options";
+import { PAINTED_COMPANIONS } from "@/lib/content/art";
 
 /** Compagnons d'aventure illustrés. Repère local : 80 × 80. */
 export function CompanionFigure({ id, x = 0, y = 0, scale = 1 }: { id: string; x?: number; y?: number; scale?: number }) {
@@ -80,6 +81,11 @@ export function CompanionFigure({ id, x = 0, y = 0, scale = 1 }: { id: string; x
 }
 
 export function CompanionAvatar({ id, size = 64 }: { id: string; size?: number }) {
+  const painted = PAINTED_COMPANIONS[id];
+  if (painted) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={painted.rest} alt="" aria-hidden="true" width={size} height={size} style={{ objectFit: "contain", width: size, height: size }} />;
+  }
   return (
     <svg viewBox="0 0 84 88" width={size} height={size} aria-hidden="true">
       <CompanionFigure id={id} />
