@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: `RÈVORA — ${t.meta.slogan}`, template: "%s · RÈVORA" },
     description: t.meta.description,
-    icons: { icon: "/favicon.svg" },
+    icons: { icon: "/favicon.svg", apple: "/apple-touch-icon.png" },
     robots: { index: true, follow: true },
   };
 }

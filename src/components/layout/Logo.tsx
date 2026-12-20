@@ -1,12 +1,27 @@
-export function Logo({ className = "" }: { className?: string }) {
+import { EMBLEM_VIEWBOX, GOLD_PATH, WINGS_PATH, WORDMARK_PATH, WORDMARK_VIEWBOX } from "./logo-paths";
+
+/** Emblème RÈVORA : ailes-livre et étoile. Ailes en crème sur fond sombre. */
+export function LogoMark({ className = "h-8 w-auto", wings = "#F5E7CF" }: { className?: string; wings?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
-      <svg viewBox="0 0 40 40" className="h-8 w-8" aria-hidden="true">
-        <circle cx="20" cy="20" r="19" fill="#221F40" stroke="#E2BC7B" strokeWidth="1.5" />
-        <path d="M20 6 L23 16 L33 16 L25 22 L28 32 L20 26 L12 32 L15 22 L7 16 L17 16Z" fill="#E2BC7B" />
-        <path d="M14 33 Q20 28 26 33" stroke="#4A9B98" strokeWidth="2" fill="none" />
+    <svg viewBox={EMBLEM_VIEWBOX} className={className} aria-hidden="true">
+      <path d={WINGS_PATH} fill={wings} />
+      <path d={GOLD_PATH} fill="#E2BC7B" />
+    </svg>
+  );
+}
+
+/** Logo complet : emblème et nom « RÈVORA ». `stacked` place l'emblème au-dessus du nom. */
+export function Logo({ className = "", stacked = false }: { className?: string; stacked?: boolean }) {
+  return (
+    <span
+      role="img"
+      aria-label="RÈVORA"
+      className={`inline-flex items-center ${stacked ? "flex-col gap-2" : "gap-2.5"} ${className}`}
+    >
+      <LogoMark className={stacked ? "h-12 w-auto" : "h-7 w-auto"} />
+      <svg viewBox={WORDMARK_VIEWBOX} className={stacked ? "h-8 w-auto" : "h-5 w-auto"} aria-hidden="true">
+        <path d={WORDMARK_PATH} fill="#F5E7CF" />
       </svg>
-      <span className="font-display text-xl font-bold tracking-[.18em] text-creme">RÈVORA</span>
     </span>
   );
 }
