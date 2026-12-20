@@ -14,7 +14,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
     <div className="container-r flex min-h-[70vh] items-center justify-center py-14">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mb-4 flex justify-center"><Logo /></div>
+          <div className="mb-4 flex justify-center"><Logo stacked /></div>
           <h1 className="h-display text-3xl">{t.auth.loginTitle}</h1>
           <p className="mt-2 text-sm text-creme/70">{t.auth.adultsOnly}</p>
         </div>
