@@ -16,13 +16,22 @@ RÈVORA dispose de deux styles d'illustration :
 
 | Élément | Fichiers | Utilisation |
 |---|---|---|
-| 13 décors (8:5) | `public/art/decors/` | Pages des aventures dont la scène a une version peinte (`PAINTED_SCENES` dans `src/lib/content/art.ts`) |
-| Couverture *Le Tap-tap des étoiles* | `public/art/covers/` | Catalogue et fiche du livre |
+| 20 décors (8:5) | `public/art/decors/` | Pages des aventures dont la scène a une version peinte (`PAINTED_SCENES` dans `src/lib/content/art.ts`) |
+| Couvertures du *Tap-tap des étoiles*, du *Manguier aux mille souvenirs* et du *Secret de la Citadelle* | `public/art/covers/` | Catalogue et fiche du livre |
 | 6 compagnons (repos et action) | `public/art/companions/` | Décors peints et avatars |
 | 6 objets magiques | `public/art/objects/` | Atelier de création |
 | Héros (6 tenues × 6 carnations, 7 coiffures, 2 accessoires) | `public/art/heroes/` | Décors peints, créateur de héros, bibliothèque |
 
-Les cinq autres aventures restent en style dessiné, sauf pour les décors communs qui existent déjà en peinture.
+Trois aventures sont entièrement peintes : *Le Tap-tap des étoiles*, *Le Manguier aux mille souvenirs* et *Le Secret de la Citadelle*. Les trois autres restent en style dessiné, sauf pour les décors communs qui existent déjà en peinture.
+
+Les zones de placement livrées avec les décors sont marquées « provisoires ». Elles ont été vérifiées avec un héros peint ; seule la veillée au lakou a été ajustée, pour que l'enfant ne chevauche pas la famille assise.
+
+**La Citadelle** : les trois décors sont des interprétations artistiques, et non des reproductions exactes de l'architecture ni de son état actuel. Les repères documentaires fournis avec les images sont :
+- UNESCO, Parc national historique – Citadelle, Sans-Souci, Ramiers : https://whc.unesco.org/en/list/180
+- Visit Haiti, Citadelle Henri : https://visithaiti.com/destinations/citadelle-laferriere/
+- Wikimedia Commons, mur et réserves de boulets : https://commons.wikimedia.org/wiki/File:Citadelle_Laferri%C3%A8re_back_wall.jpg
+
+La validation architecturale et culturelle reste à faire.
 
 ## Le héros peint
 

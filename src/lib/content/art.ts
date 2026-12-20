@@ -13,7 +13,7 @@ export type Box = { x: number; y: number; width: number; height: number };
 
 export type PaintedScene = {
   src: string;
-  /** Lumière dominante : teinte le héros composé pour l'accorder au décor. */
+  /** Lumière dominante du décor (nuit ou jour). */
   mood: "night" | "day";
   /** Zones provisoires du héros et du compagnon (fichiers de placement livrés avec les décors). */
   hero: Box;
@@ -48,6 +48,15 @@ export const PAINTED_SCENES: Partial<Record<SceneKey, PaintedScene>> = {
   carnival: { mood: "day", src: "/art/decors/carnival.webp", hero: box(0.4, 0.61, 0.12, 0.29), companion: comp(0.53, 0.76, 0.08, 0.13) },
   island: { mood: "day", src: "/art/decors/island.webp", hero: box(0.35, 0.51), companion: comp(0.51, 0.7, 0.1, 0.16) },
   "lake-flamingos": { mood: "day", src: "/art/decors/lake-flamingos.webp", hero: box(0.22, 0.53), companion: comp(0.38, 0.72, 0.1, 0.16) },
+  // Le Manguier aux mille souvenirs. Veillée : héros au premier plan, face à la famille (zone ajustée).
+  "lakou-night": { mood: "night", src: "/art/decors/lakou-night.webp", hero: box(0.23, 0.59), companion: comp(0.37, 0.8, 0.09, 0.15) },
+  "mango-tree": { mood: "night", src: "/art/decors/mango-tree.webp", hero: box(0.45, 0.55), companion: comp(0.61, 0.73) },
+  "mango-memories": { mood: "day", src: "/art/decors/mango-memories.webp", hero: box(0.43, 0.52), companion: comp(0.59, 0.7) },
+  "mango-roots": { mood: "day", src: "/art/decors/mango-roots.webp", hero: box(0.48, 0.54), companion: comp(0.64, 0.72) },
+  // Le Secret de la Citadelle : interprétations artistiques, références dans docs/ART.md.
+  "citadel-mountain": { mood: "day", src: "/art/decors/citadel-mountain.webp", hero: box(0.4, 0.54), companion: comp(0.56, 0.72) },
+  "citadel-inside": { mood: "day", src: "/art/decors/citadel-inside.webp", hero: box(0.38, 0.54), companion: comp(0.54, 0.72) },
+  "citadel-summit": { mood: "day", src: "/art/decors/citadel-summit.webp", hero: box(0.53, 0.54), companion: comp(0.69, 0.72) },
 };
 
 export function paintedScene(scene: SceneKey, story?: string): PaintedScene | null {
@@ -61,6 +70,8 @@ export function paintedScene(scene: SceneKey, story?: string): PaintedScene | nu
 /** Couvertures peintes génériques (sans héros personnalisé) : catalogue, fiches livres. */
 export const PAINTED_COVERS: Record<string, string> = {
   "le-tap-tap-des-etoiles": "/art/covers/le-tap-tap-des-etoiles.webp",
+  "le-manguier-aux-mille-souvenirs": "/art/covers/le-manguier-aux-mille-souvenirs.webp",
+  "le-secret-de-la-citadelle": "/art/covers/le-secret-de-la-citadelle.webp",
 };
 
 /** Compagnons peints : deux poses, détourées. */
