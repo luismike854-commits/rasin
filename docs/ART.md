@@ -16,13 +16,28 @@ RÈVORA dispose de deux styles d'illustration :
 
 | Élément | Fichiers | Utilisation |
 |---|---|---|
-| 13 décors (8:5) | `public/art/decors/` | Pages des aventures dont la scène a une version peinte (`PAINTED_SCENES` dans `src/lib/content/art.ts`) |
-| Couverture *Le Tap-tap des étoiles* | `public/art/covers/` | Catalogue et fiche du livre |
+| 29 décors (8:5) | `public/art/decors/` | Pages des aventures dont la scène a une version peinte (`PAINTED_SCENES` dans `src/lib/content/art.ts`) |
+| Couvertures des 6 aventures | `public/art/covers/` | Catalogue et fiche du livre |
 | 6 compagnons (repos et action) | `public/art/companions/` | Décors peints et avatars |
 | 6 objets magiques | `public/art/objects/` | Atelier de création |
 | Héros (6 tenues × 6 carnations, 7 coiffures, 2 accessoires) | `public/art/heroes/` | Décors peints, créateur de héros, bibliothèque |
 
-Les cinq autres aventures restent en style dessiné, sauf pour les décors communs qui existent déjà en peinture.
+Les six aventures du catalogue ont leur couverture et leurs décors propres en peinture. Restent dessinées : la page « Carrefour des nuages » (`song-sky`) du *Livre que personne n'a encore écrit*, et la page « montagne » (`mountain-pines`) des *Oiseaux de fer*, qui y montre un arbre de vie en métal absent du décor peint.
+
+Les zones de placement livrées avec les décors sont marquées « provisoires ». Elles ont été vérifiées avec un héros peint ; seule la veillée au lakou a été ajustée, pour que l'enfant ne chevauche pas la famille assise.
+
+**La Citadelle** : les trois décors sont des interprétations artistiques, et non des reproductions exactes de l'architecture ni de son état actuel. Les repères documentaires fournis avec les images sont :
+- UNESCO, Parc national historique – Citadelle, Sans-Souci, Ramiers : https://whc.unesco.org/en/list/180
+- Visit Haiti, Citadelle Henri : https://visithaiti.com/destinations/citadelle-laferriere/
+- Wikimedia Commons, mur et réserves de boulets : https://commons.wikimedia.org/wiki/File:Citadelle_Laferri%C3%A8re_back_wall.jpg
+
+La validation architecturale et culturelle reste à faire.
+
+**La Gingerbread** : la maison est une composition imaginaire, inspirée du vocabulaire architectural des vraies Gingerbread. Repères : World Monuments Fund, *Preserving Haiti's Gingerbread Houses* (2010), https://icorp.icomos.org/wp-content/uploads/2017/10/WMF-Haiti-Mission-Report.pdf ; Visit Haiti, *The Peabody House*, https://visithaiti.com/history-heritage/peabody-house/
+
+**Noailles** : les ateliers et les sculptures sont fictifs, inspirés de la tradition du fer découpé, et ne reproduisent aucune œuvre identifiable. Repères : PNUD, *Fiches techniques de 30 produits typiques*, produit 3.8 « Fer découpé », https://haiti.un.org/sites/default/files/2018-11/UNDP-HT-Livelihoods-Produits_typiques-20141016.pdf ; UNESCO, *Caribbean Cultural Resources*, tableau 27, https://www.unesco.org/sites/default/files/medias/fichiers/2023/11/EN_Caribbean%20Cultural%20Resources.pdf ; Visit Haiti, *Meet the Metal-makers of the Artistic Village of Noailles*, https://visithaiti.com/art-culture/haitian-artists-village-noailles/
+
+**Le Livre que personne n'a encore écrit** : la ville de 2126 et la librairie sont des visions de fiction, ni des prévisions ni des bâtiments existants.
 
 ## Le héros peint
 
