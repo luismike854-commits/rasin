@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ACCESSORIES, HAIR_STYLES, OUTFITS, SKIN_TONES } from "@/lib/content/options";
-import { PAINTED_COMPANIONS, PAINTED_COVERS, PAINTED_OBJECTS, PAINTED_SCENES, paintedHeroLayers } from "@/lib/content/art";
+import { PAINTED_COMPANIONS, PAINTED_COVERS, PAINTED_OBJECTS, PAINTED_SCENES, STORY_PAINTED_SCENES, paintedHeroLayers } from "@/lib/content/art";
 
 const pub = (src: string) => join(process.cwd(), "public", src);
 
@@ -18,6 +18,7 @@ describe("illustrations peintes", () => {
   it("les décors, couvertures, compagnons et objets peints existent", () => {
     const files = [
       ...Object.values(PAINTED_SCENES).map((s) => s.src),
+      ...Object.values(STORY_PAINTED_SCENES).flatMap((m) => Object.values(m)).map((s) => s.src),
       ...Object.values(PAINTED_COVERS),
       ...Object.values(PAINTED_COMPANIONS).flatMap((c) => [c.rest, c.action]),
       ...Object.values(PAINTED_OBJECTS),

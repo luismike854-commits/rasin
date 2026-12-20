@@ -74,7 +74,21 @@ export const PAINTED_SCENES: Partial<Record<SceneKey, PaintedScene>> = {
   "iron-birds-sea": { mood: "night", src: "/art/decors/iron-birds-sea.webp", hero: box(0.23, 0.54), companion: comp(0.39, 0.72) },
 };
 
+/** Décors peints propres à une aventure : ils remplacent, pour elle seule, le décor commun de la même scène. */
+export const STORY_PAINTED_SCENES: Record<string, Partial<Record<SceneKey, PaintedScene>>> = {
+  // « La ville qui chante » : la chanson de l'enfant réveille la rue.
+  "le-livre-que-personne-n-a-encore-ecrit": {
+    "song-sky": { mood: "day", src: "/art/decors/singing-city.webp", hero: box(0.43, 0.5), companion: comp(0.58, 0.7) },
+  },
+  // L'arbre de vie en fer découpé, sur la montagne.
+  "les-oiseaux-de-fer-de-noailles": {
+    "mountain-pines": { mood: "day", src: "/art/decors/iron-tree-mountain.webp", hero: box(0.36, 0.52), companion: comp(0.51, 0.72) },
+  },
+};
+
 export function paintedScene(scene: SceneKey, story?: string): PaintedScene | null {
+  const own = story ? STORY_PAINTED_SCENES[story]?.[scene] : undefined;
+  if (own) return own;
   const p = PAINTED_SCENES[scene];
   if (!p) return null;
   if (p.onlyStories && (!story || !p.onlyStories.includes(story))) return null;
