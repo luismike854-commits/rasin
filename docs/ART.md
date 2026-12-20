@@ -22,7 +22,7 @@ RÈVORA dispose de deux styles d'illustration :
 | 6 objets magiques | `public/art/objects/` | Atelier de création |
 | Héros (6 tenues × 6 carnations, 7 coiffures, 2 accessoires) | `public/art/heroes/` | Décors peints, créateur de héros, bibliothèque |
 
-Les six aventures du catalogue ont leur couverture et leurs décors propres en peinture. Restent dessinées : la page « Carrefour des nuages » (`song-sky`) du *Livre que personne n'a encore écrit*, et la page « montagne » (`mountain-pines`) des *Oiseaux de fer*, qui y montre un arbre de vie en métal absent du décor peint.
+Les six aventures du catalogue ont leur couverture et tous leurs décors en peinture. Deux décors sont propres à une aventure (`STORY_PAINTED_SCENES` dans `src/lib/content/art.ts`) : « La ville qui chante » (`singing-city`, page `song-sky` du *Livre que personne n'a encore écrit*) et « L'arbre de vie en métal » (`iron-tree-mountain`, page `mountain-pines` des *Oiseaux de fer*, arbre imaginaire inspiré du fer découpé, sans reproduire d'œuvre existante). Ces deux images ont été livrées en 1586 × 992 : une version plus grande (2400 × 1500) serait plus nette sur grand écran.
 
 Les zones de placement livrées avec les décors sont marquées « provisoires ». Elles ont été vérifiées avec un héros peint ; seule la veillée au lakou a été ajustée, pour que l'enfant ne chevauche pas la famille assise.
 
