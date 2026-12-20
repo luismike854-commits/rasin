@@ -1,7 +1,8 @@
 import { useId, type ReactNode } from "react";
 import type { HeroAppearance, SceneKey } from "@/lib/content/types";
-import { HeroFigure } from "./HeroFigure";
+import { HeroFigure, PaintedHeroFigure } from "./HeroFigure";
 import { CompanionFigure } from "./CompanionFigure";
+import { PAINTED_COMPANIONS, paintedScene, type Box, type PaintedScene } from "@/lib/content/art";
 
 /**
  * Décors RÈVORA : illustrations vectorielles originales composées à partir d'éléments haïtiens
@@ -613,12 +614,54 @@ const SCENES: Record<SceneKey, SceneDef> = {
   },
 };
 
+/** Image ancrée en bas au centre d'une zone normalisée du décor (800 × 500). */
+function BoxImage({ href, b }: { href: string; b: Box }) {
+  const w = b.width * 800, h = b.height * 500;
+  return <image href={href} x={b.x * 800 - w} y={b.y * 500} width={w * 3} height={h} preserveAspectRatio="xMidYMax meet" />;
+}
+
+/**
+ * Décor peint (public/art) : le héros peint (composé des choix de l'enfant) et le compagnon
+ * sont posés dans les zones prévues par l'illustration.
+ */
+function PaintedSceneView({ p, uid, hero, companion, showHero, portrait, className, title }: {
+  p: PaintedScene; uid: string; hero?: HeroAppearance; companion?: string; showHero: boolean; portrait: boolean; className?: string; title?: string;
+}) {
+  const zones = portrait && p.cover ? p.cover : p;
+  const pc = companion ? PAINTED_COMPANIONS[companion] : undefined;
+  const hb = zones.hero;
+  return (
+    <svg viewBox="0 0 800 500" className={className} role="img" aria-label={title} preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id={`vig${uid}`} cx="50%" cy="45%" r="75%">
+          <stop offset="70%" stopColor="#000" stopOpacity="0" />
+          <stop offset="100%" stopColor="#0F0E1F" stopOpacity=".35" />
+        </radialGradient>
+      </defs>
+      <image href={p.src} x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid slice" />
+      {showHero && companion && (pc
+        ? <BoxImage href={pc.rest} b={zones.companion} />
+        : <CompanionFigure id={companion} x={zones.companion.x * 800} y={zones.companion.y * 500} scale={(zones.companion.height * 500) / 88} />)}
+      {showHero && hero && (
+        <PaintedHeroFigure a={hero} cx={(hb.x + hb.width / 2) * 800} bottom={(hb.y + hb.height) * 500} height={hb.height * 500} />
+      )}
+      <rect width="800" height="500" fill={`url(#vig${uid})`} />
+    </svg>
+  );
+}
+
 export function Scene({
-  scene, hero, companion, className, showHero = true, title,
+  scene, hero, companion, className, showHero = true, title, story, portrait = false,
 }: {
   scene: SceneKey; hero?: HeroAppearance; companion?: string; className?: string; showHero?: boolean; title?: string;
+  /** Aventure affichée : certains décors peints ne valent que pour une aventure. */
+  story?: string;
+  /** Cadrage portrait (couvertures) : zones du héros adaptées si le décor en prévoit. */
+  portrait?: boolean;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const painted = paintedScene(scene, story);
+  if (painted) return <PaintedSceneView p={painted} uid={uid} hero={hero} companion={companion} showHero={showHero} portrait={portrait} className={className} title={title} />;
   const def = SCENES[scene] ?? SCENES["lakou-night"];
   const [a, b, c] = SKIES[def.sky];
   const moon = def.moon === true ? { x: 640, y: 90 } : def.moon || null;

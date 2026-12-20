@@ -1,0 +1,28 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { ACCESSORIES, HAIR_STYLES, OUTFITS, SKIN_TONES } from "@/lib/content/options";
+import { PAINTED_COMPANIONS, PAINTED_COVERS, PAINTED_OBJECTS, PAINTED_SCENES, paintedHeroLayers } from "@/lib/content/art";
+
+const pub = (src: string) => join(process.cwd(), "public", src);
+
+describe("illustrations peintes", () => {
+  it("chaque combinaison du créateur a ses calques peints", () => {
+    for (const skin of [...SKIN_TONES, "#7A4A30"]) for (const hair of HAIR_STYLES) for (const outfit of OUTFITS) for (const acc of ACCESSORIES) {
+      const layers = paintedHeroLayers({ skin, hair: hair.id, hairColor: "#1B1210", outfit: outfit.id, outfitColor: "#6950B5", accessory: acc.id });
+      expect(layers.length).toBeGreaterThanOrEqual(2);
+      for (const l of layers) expect(existsSync(pub(l)), l).toBe(true);
+    }
+  });
+
+  it("les décors, couvertures, compagnons et objets peints existent", () => {
+    const files = [
+      ...Object.values(PAINTED_SCENES).map((s) => s.src),
+      ...Object.values(PAINTED_COVERS),
+      ...Object.values(PAINTED_COMPANIONS).flatMap((c) => [c.rest, c.action]),
+      ...Object.values(PAINTED_OBJECTS),
+    ];
+    expect(files.length).toBeGreaterThan(30);
+    for (const f of files) expect(existsSync(pub(f)), f).toBe(true);
+  });
+});

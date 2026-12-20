@@ -24,6 +24,8 @@ export function Reader(props: {
   labels: Labels;
   speechLang: string;
   bookId?: string;
+  /** Aventure d'origine : choisit les décors peints qui lui correspondent. */
+  storySlug?: string;
   initialDecisions?: Decisions;
   initialPageId?: string;
   narration: boolean;
@@ -255,7 +257,7 @@ export function Reader(props: {
         <div key={`${index}-${item.kind}`} className={`${anim} grid overflow-hidden rounded-[1.75rem] shadow-[0_40px_80px_-30px_rgba(0,0,0,.9)] ring-1 ring-or/25 md:grid-cols-2`}>
           {item.kind === "cover" && (
             <>
-              <div className="md:border-r md:border-or/20"><StoryCover title={content.title} subtitle={content.subtitle} scene={content.coverScene} theme={content.theme} hero={props.hero} companion={props.companion} size="lg" /></div>
+              <div className="md:border-r md:border-or/20"><StoryCover slug={props.storySlug} title={content.title} subtitle={content.subtitle} scene={content.coverScene} theme={content.theme} hero={props.hero} companion={props.companion} size="lg" /></div>
               <div className="flex flex-col justify-center gap-4 bg-creme p-8 text-nuit sm:p-12">
                 <p className="text-xs font-bold uppercase tracking-[.3em] text-violet">RÈVORA</p>
                 <h1 className="font-display text-4xl font-semibold leading-tight">{content.title}</h1>
@@ -273,7 +275,7 @@ export function Reader(props: {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={page.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
                 ) : (
-                  <Scene scene={page.scene} hero={props.hero} companion={props.companion} className="absolute inset-0 h-full w-full" />
+                  <Scene scene={page.scene} story={props.storySlug} hero={props.hero} companion={props.companion} className="absolute inset-0 h-full w-full" />
                 )}
               </div>
               <div className="relative flex flex-col bg-creme p-6 text-nuit sm:p-10">
@@ -330,7 +332,7 @@ export function Reader(props: {
 
           {item.kind === "end" && (
             <>
-              <Scene scene="dawn-home" hero={props.hero} companion={props.companion} className="aspect-[8/5] h-full w-full md:aspect-auto" />
+              <Scene scene="dawn-home" story={props.storySlug} hero={props.hero} companion={props.companion} className="aspect-[8/5] h-full w-full md:aspect-auto" />
               <div className="flex flex-col items-center justify-center gap-4 bg-creme p-10 text-center text-nuit">
                 <p className="font-display text-5xl italic text-violet">{t.theEnd}</p>
                 <p className="font-display text-xl">{content.title}</p>

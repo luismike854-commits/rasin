@@ -1,0 +1,57 @@
+# Illustrations peintes
+
+RÈVORA dispose de deux styles d'illustration :
+
+- **Style dessiné** (vectoriel, `src/components/art/`) : tous les décors et le héros, dans toutes les couleurs choisies.
+- **Style peint** (`public/art/`) : une première série d'images en gouache numérique, utilisée en priorité là où elle existe.
+
+## Provenance et statut
+
+- Les images peintes ont été **générées par IA** et fournies par le porteur du projet, qui en a autorisé l'usage. Il n'existe pas de fichiers sources en calques (PSD, KRA ou Procreate).
+- **Droits** : dans de nombreux pays, une image produite uniquement par IA peut ne pas être protégée par le droit d'auteur. Faites vérifier ce point avant d'en faire un actif commercial (produits dérivés, impression).
+- **Validation culturelle** : à faire. Les lieux, les objets et les tenues (notamment la tenue karabela, documentée dans le catalogue *Atis Ayisyen nan Chili*, p. 21, Museo del Mundo) doivent être relus par des spécialistes, comme les fiches « Derrière la magie » (voir `CULTURAL_REVIEW.md`).
+- Le cahier des charges destiné aux illustrateurs reste la référence pour une future production humaine.
+
+## Ce qui est peint
+
+| Élément | Fichiers | Utilisation |
+|---|---|---|
+| 13 décors (8:5) | `public/art/decors/` | Pages des aventures dont la scène a une version peinte (`PAINTED_SCENES` dans `src/lib/content/art.ts`) |
+| Couverture *Le Tap-tap des étoiles* | `public/art/covers/` | Catalogue et fiche du livre |
+| 6 compagnons (repos et action) | `public/art/companions/` | Décors peints et avatars |
+| 6 objets magiques | `public/art/objects/` | Atelier de création |
+| Héros (6 tenues × 6 carnations, 7 coiffures, 2 accessoires) | `public/art/heroes/` | Décors peints, créateur de héros, bibliothèque |
+
+Les cinq autres aventures restent en style dessiné, sauf pour les décors communs qui existent déjà en peinture.
+
+## Le héros peint
+
+La bibliothèque fournie contient des personnages complets : 6 carnations en salopette et 6 tenues dans une seule carnation, une base neutre à la tête rasée, ainsi que des coiffures et des accessoires isolés. Ces pièces n'étaient pas prévues pour être superposées. Le script `scripts/art/build_heroes.py` les assemble :
+
+1. Il repère le visage de chaque tenue par corrélation avec celui de la base neutre (OpenCV), pour connaître l'échelle et la position.
+2. Il efface tout ce qui dépasse le cou, puis greffe la tête rasée de la base. Sous le menton, seule la peau du cou est conservée, avec un fondu.
+3. Il recolore la peau dans chacune des 6 carnations. La teinte cible est mesurée sur les variantes peintes fournies ; la salopette utilise directement ces variantes.
+4. Il ramène tout dans le repère de la base. Les coiffures et les accessoires y sont réglés **une seule fois**, et ce réglage vaut pour toutes les tenues.
+
+Les images produites partagent toutes le même cadre (420 × 801, pieds en bas). L'application superpose trois calques, du fond vers l'avant : le corps, la coiffure, puis l'accessoire. Voir `paintedHeroLayers()`. Les 252 combinaisons carnation × coiffure × tenue ont donc une version peinte.
+
+Limites actuelles :
+- Une seule pose (debout). La pose « en mouvement » existe dans la bibliothèque mais n'est pas encore assemblée.
+- La couleur des cheveux et celle de la tenue ne s'appliquent qu'au style dessiné : les livres peints gardent les couleurs de l'illustration. Le créateur l'indique.
+- Seuls les lunettes et le chapeau de paille existent en peinture. Le bandeau tombe sur le visage quel que soit le placement, et l'écharpe et le sac ne sont pas encore réglés : ces accessoires n'apparaissent que dans le style dessiné.
+- Un fin raccord peut rester visible au cou à très fort agrandissement.
+
+Pour reconstruire les images :
+
+```bash
+pip install opencv-python-headless pillow numpy
+python3 -I scripts/art/build_heroes.py <dossier revora-heros> public/art/heroes
+```
+
+`<dossier revora-heros>` est le dossier obtenu en extrayant ensemble les trois archives « REVORA_Heros_0x ». Il n'est pas versionné dans le dépôt.
+
+## Ajouter des illustrations
+
+- **Décor** : exporter en WebP 8:5 (2400 × 1500 suffit), le déposer dans `public/art/decors/`, puis ajouter une entrée dans `PAINTED_SCENES`. Cette entrée précise l'ambiance (`night` ou `day`) et les zones normalisées (0 à 1) du héros et du compagnon. Utiliser `onlyStories` ou `exceptStories` si le décor ne convient qu'à certaines aventures.
+- **Couverture** : WebP 4:5, sans titre (l'application l'ajoute), à référencer dans `PAINTED_COVERS`.
+- **Héros** : de nouvelles tenues ou coiffures se règlent dans le script (`OUTFITS`, `HAIR_POS`). Le test `tests/art.test.ts` vérifie que chaque combinaison du créateur a bien ses images.

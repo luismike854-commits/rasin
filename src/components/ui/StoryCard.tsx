@@ -7,7 +7,7 @@ export function StoryCard({ story, locale, collection, cta }: { story: StoryDefi
   return (
     <article className="group flex flex-col gap-4 animate-fadeup">
       <Link href={`/livres/${story.slug}`} aria-label={tr(story.title, locale)}>
-        <StoryCover title={tr(story.title, locale)} scene={story.coverScene} theme={story.theme} badge={collection?.name} />
+        <StoryCover slug={story.slug} title={tr(story.title, locale)} scene={story.coverScene} theme={story.theme} badge={collection?.name} />
       </Link>
       <div className="px-1">
         <p className="font-display text-sm italic text-or/90">{tr(story.tagline, locale)}</p>

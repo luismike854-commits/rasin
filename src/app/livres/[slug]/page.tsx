@@ -17,7 +17,7 @@ export default async function BookDetailPage({ params }: { params: Promise<{ slu
     <div className="container-r py-14">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,420px)_1fr]">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <StoryCover title={tr(story.title, locale)} subtitle={tr(story.tagline, locale)} scene={story.coverScene} theme={story.theme} size="lg" />
+          <StoryCover slug={story.slug} title={tr(story.title, locale)} subtitle={tr(story.tagline, locale)} scene={story.coverScene} theme={story.theme} size="lg" />
         </div>
         <div>
           {collection && (

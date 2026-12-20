@@ -1,0 +1,110 @@
+import type { HeroAppearance, SceneKey } from "./types";
+
+/**
+ * Illustrations peintes (phase 1 du cahier des charges des illustrations).
+ * Fichiers dans public/art/ ; provenance et état de validation : docs/ART.md.
+ *
+ * Toute scène, tout compagnon ou objet absent d'ici garde son illustration vectorielle :
+ * on peut ajouter les peintures au fur et à mesure, sans rien casser.
+ */
+
+/** Zone en coordonnées normalisées (0 à 1, origine en haut à gauche) sur un décor 8:5. */
+export type Box = { x: number; y: number; width: number; height: number };
+
+export type PaintedScene = {
+  src: string;
+  /** Lumière dominante : teinte le héros composé pour l'accorder au décor. */
+  mood: "night" | "day";
+  /** Zones provisoires du héros et du compagnon (fichiers de placement livrés avec les décors). */
+  hero: Box;
+  companion: Box;
+  /** Zones pour une couverture (recadrage portrait 4:5 au centre du décor). */
+  cover?: { hero: Box; companion: Box };
+  /** Le décor peint ne correspond qu'à ces aventures (ailleurs, l'illustration vectorielle reste). */
+  onlyStories?: string[];
+  /** Le décor peint ne convient pas à ces aventures. */
+  exceptStories?: string[];
+};
+
+const box = (x: number, y: number, width = 0.15, height = 0.36): Box => ({ x, y, width, height });
+const comp = (x: number, y: number, width = 0.1, height = 0.17): Box => ({ x, y, width, height });
+
+export const PAINTED_SCENES: Partial<Record<SceneKey, PaintedScene>> = {
+  "taptap-street": { mood: "night", src: "/art/decors/taptap-street.webp", hero: box(0.14, 0.55), companion: comp(0.3, 0.73, 0.1, 0.17) },
+  "taptap-sky": {
+    mood: "night", src: "/art/decors/taptap-sky.webp", hero: box(0.15, 0.53), companion: comp(0.31, 0.71, 0.1, 0.16),
+    cover: { hero: box(0.4, 0.55), companion: comp(0.55, 0.72) },
+  },
+  // Carrefour des nuages : propre au Tap-tap des étoiles (ailleurs, « song-sky » montre une autre scène).
+  "song-sky": { mood: "night", src: "/art/decors/song-sky.webp", hero: box(0.4, 0.49), companion: comp(0.55, 0.67), onlyStories: ["le-tap-tap-des-etoiles"] },
+  "milk-river": { mood: "night", src: "/art/decors/milk-river.webp", hero: box(0.17, 0.54), companion: comp(0.33, 0.73, 0.1, 0.16) },
+  "cloud-market": { mood: "night", src: "/art/decors/cloud-market.webp", hero: box(0.18, 0.54), companion: comp(0.34, 0.73, 0.1, 0.16) },
+  "comet-storm": { mood: "night", src: "/art/decors/comet-storm.webp", hero: box(0.14, 0.55), companion: comp(0.3, 0.73, 0.1, 0.16) },
+  "dawn-home": { mood: "day", src: "/art/decors/dawn-home.webp", hero: box(0.47, 0.5), companion: comp(0.63, 0.69) },
+  waterfall: { mood: "day", src: "/art/decors/waterfall.webp", hero: box(0.17, 0.57, 0.14, 0.34), companion: comp(0.32, 0.75, 0.09, 0.15) },
+  "iron-market": { mood: "day", src: "/art/decors/iron-market.webp", hero: box(0.42, 0.53), companion: comp(0.58, 0.72, 0.1, 0.16) },
+  // Dans « Les Oiseaux de fer », cette page montre les oiseaux posés sur un arbre de vie en métal.
+  "mountain-pines": { mood: "day", src: "/art/decors/mountain-pines.webp", hero: box(0.42, 0.53), companion: comp(0.58, 0.72, 0.1, 0.16), exceptStories: ["les-oiseaux-de-fer-de-noailles"] },
+  carnival: { mood: "day", src: "/art/decors/carnival.webp", hero: box(0.4, 0.61, 0.12, 0.29), companion: comp(0.53, 0.76, 0.08, 0.13) },
+  island: { mood: "day", src: "/art/decors/island.webp", hero: box(0.35, 0.51), companion: comp(0.51, 0.7, 0.1, 0.16) },
+  "lake-flamingos": { mood: "day", src: "/art/decors/lake-flamingos.webp", hero: box(0.22, 0.53), companion: comp(0.38, 0.72, 0.1, 0.16) },
+};
+
+export function paintedScene(scene: SceneKey, story?: string): PaintedScene | null {
+  const p = PAINTED_SCENES[scene];
+  if (!p) return null;
+  if (p.onlyStories && (!story || !p.onlyStories.includes(story))) return null;
+  if (story && p.exceptStories?.includes(story)) return null;
+  return p;
+}
+
+/** Couvertures peintes génériques (sans héros personnalisé) : catalogue, fiches livres. */
+export const PAINTED_COVERS: Record<string, string> = {
+  "le-tap-tap-des-etoiles": "/art/covers/le-tap-tap-des-etoiles.webp",
+};
+
+/** Compagnons peints : deux poses, détourées. */
+export const PAINTED_COMPANIONS: Record<string, { rest: string; action: string }> = Object.fromEntries(
+  ["zanzi", "bourik", "mabouya", "lanbi", "kap", "tizetwal"].map((id) => [id, { rest: `/art/companions/${id}-rest.webp`, action: `/art/companions/${id}-action.webp` }])
+);
+
+/** Objets magiques peints (vignettes de l'atelier). */
+export const PAINTED_OBJECTS: Record<string, string> = Object.fromEntries(
+  ["lantern", "drum", "compass", "hat", "pencil", "seed"].map((id) => [id, `/art/objects/${id}.webp`])
+);
+
+/* ---------- Héros peint, composé à partir des choix de l'enfant ----------
+ * Les images sont produites par scripts/art/build_heroes.py dans un cadre commun
+ * (420 × 801) : un corps (tenue × carnation, tête rasée greffée), une coiffure et,
+ * si elle existe en peinture, un accessoire. Elles se superposent telles quelles. */
+
+export const PAINTED_HERO_SIZE = { width: 420, height: 801 } as const;
+/** Haut habituel de la chevelure dans ce cadre : la silhouette va de là jusqu'aux pieds (en bas). */
+export const PAINTED_HERO_TOP = 60;
+
+const PAINTED_SKINS = ["F1C9A5", "D9A27A", "B9794F", "8D5A3B", "6B4128", "4A2C1C"];
+
+function nearestSkin(hex: string): string {
+  const rgb = (h: string) => [0, 2, 4].map((i) => parseInt(h.replace("#", "").slice(i, i + 2), 16));
+  const [r, g, b] = rgb(hex);
+  let best = PAINTED_SKINS[0], dist = Infinity;
+  for (const s of PAINTED_SKINS) {
+    const [r2, g2, b2] = rgb(s);
+    const d = (r - r2) ** 2 + (g - g2) ** 2 + (b - b2) ** 2;
+    if (d < dist) { dist = d; best = s; }
+  }
+  return best;
+}
+
+/** Accessoires qui existent en peinture (les autres n'apparaissent que dans le style dessiné). */
+export const PAINTED_ACCESSORIES: HeroAppearance["accessory"][] = ["glasses", "strawhat"];
+
+/** Calques du héros peint, du fond vers l'avant. */
+export function paintedHeroLayers(a: HeroAppearance): string[] {
+  const layers = [`/art/heroes/body/${a.outfit}-${nearestSkin(a.skin)}.webp`, `/art/heroes/hair/${a.hair}.webp`];
+  if (a.accessory === "glasses") layers.push("/art/heroes/accessory/glasses.webp");
+  if (a.accessory === "strawhat" && a.hair !== "headwrap") {
+    layers.push(`/art/heroes/accessory/${a.hair === "afro" || a.hair === "puffs" ? "strawhat-high" : "strawhat"}.webp`);
+  }
+  return layers;
+}

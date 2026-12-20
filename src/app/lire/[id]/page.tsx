@@ -20,7 +20,7 @@ export default async function ReadPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="container-r py-8">
       <Reader
-        bookId={book.id} content={book.content} hero={book.hero_snapshot.appearance} companion={book.hero_snapshot.companion} heroName={book.hero_snapshot.name}
+        bookId={book.id} storySlug={book.story_slug} content={book.content} hero={book.hero_snapshot.appearance} companion={book.hero_snapshot.companion} heroName={book.hero_snapshot.name}
         labels={bookLabels(t.reader, book.locale)} speechLang={LOCALE_META[book.locale].speechLang} narration={narrationConfigured()} aiMode={book.generation_mode === "ai"}
         demoLabel={t.common.demoEngine} initialDecisions={book.progress.decisions} initialPageId={book.progress.path?.[book.progress.path.length - 1]}
       />

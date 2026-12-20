@@ -1,4 +1,5 @@
 import type { HeroAppearance } from "@/lib/content/types";
+import { PAINTED_HERO_SIZE, PAINTED_HERO_TOP, paintedHeroLayers } from "@/lib/content/art";
 
 /**
  * Héros illustré (vectoriel), dessiné uniquement à partir de la fiche de référence :
@@ -227,9 +228,36 @@ export function HeroFigure({ a, x = 0, y = 0, scale = 1, flip = false }: { a: He
   );
 }
 
-export function HeroAvatar({ a, size = 160, className }: { a: HeroAppearance; size?: number; className?: string }) {
+/**
+ * Héros peint en SVG : calques superposés (corps, coiffure, accessoire) dans le cadre commun,
+ * posé pieds en bas au centre de (x, y, height) ; `height` est la hauteur de la silhouette.
+ */
+export function PaintedHeroFigure({ a, cx, bottom, height }: { a: HeroAppearance; cx: number; bottom: number; height: number }) {
+  const { width: W, height: H } = PAINTED_HERO_SIZE;
+  const k = height / (H - PAINTED_HERO_TOP);
+  const w = W * k, h = H * k;
   return (
-    <svg viewBox="-10 -14 140 228" width={size} height={(size * 228) / 140} className={className} role="img" aria-hidden="true">
+    <g>
+      {paintedHeroLayers(a).map((src) => <image key={src} href={src} x={cx - w / 2} y={bottom - h} width={w} height={h} />)}
+    </g>
+  );
+}
+
+/** Portrait du héros (créateur, bibliothèque) : version peinte par défaut, ou dessinée. */
+export function HeroAvatar({ a, size = 160, className, drawn = false }: { a: HeroAppearance; size?: number; className?: string; drawn?: boolean }) {
+  const height = (size * 228) / 140;
+  if (!drawn) {
+    return (
+      <span className={`relative inline-block ${className ?? ""}`} style={{ width: size, height }} aria-hidden="true">
+        {paintedHeroLayers(a).map((src) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={src} src={src} alt="" className="absolute inset-0 h-full w-full object-contain object-bottom" />
+        ))}
+      </span>
+    );
+  }
+  return (
+    <svg viewBox="-10 -14 140 228" width={size} height={height} className={className} role="img" aria-hidden="true">
       <HeroFigure a={a} />
     </svg>
   );
