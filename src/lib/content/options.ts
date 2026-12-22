@@ -19,6 +19,40 @@ export const HAIR_STYLES: { id: HeroAppearance["hair"]; label: LText }[] = [
   { id: "headwrap", label: L("Mouchwa (foulard)", "Headwrap (mouchwa)", "Mouchwa") },
 ];
 
+/** Coiffures du garçon peint : ses boucles d'origine, puis huit coiffures peintes. */
+export const BOY_HAIR_STYLES: { id: HeroAppearance["hair"]; label: LText }[] = [
+  { id: "coils", label: L("Boucles courtes", "Short coils", "Ti cheve kout") },
+  { id: "crop", label: L("Coupe courte", "Short crop", "Cheve koupe kout") },
+  { id: "afroShort", label: L("Afro court", "Short afro", "Ti afwo") },
+  { id: "taper", label: L("Dégradé", "Taper fade", "Degrade") },
+  { id: "cornrows", label: L("Tresses collées", "Cornrows", "Très kole") },
+  { id: "locsShort", label: L("Locks courtes", "Short locs", "Ti lòk") },
+  { id: "twists", label: L("Vanilles", "Two-strand twists", "Vaniy") },
+  { id: "sponge", label: L("Boucles éponge", "Sponge twists", "Boukle eponj") },
+  { id: "afroBig", label: L("Afro volume", "Big afro", "Gwo afwo") },
+];
+
+export const ALL_HAIR_IDS = [...new Set([...HAIR_STYLES, ...BOY_HAIR_STYLES].map((h) => h.id))];
+
+export function hairStylesFor(a: Pick<HeroAppearance, "figure">) {
+  return a.figure === "boy" ? BOY_HAIR_STYLES : HAIR_STYLES;
+}
+
+/** Coiffure valide pour la figure choisie (sinon la plus proche de sa liste). */
+export function fitHair(a: Pick<HeroAppearance, "figure" | "hair">): HeroAppearance["hair"] {
+  if (hairStylesFor(a).some((h) => h.id === a.hair)) return a.hair;
+  if (a.figure === "boy") return a.hair === "afro" ? "afroBig" : a.hair === "braids" ? "cornrows" : a.hair === "locs" ? "locsShort" : "coils";
+  return drawnHair(a.hair);
+}
+
+/** Coiffure utilisée par le héros dessiné (les coiffures du garçon prennent la plus proche). */
+export function drawnHair(h: HeroAppearance["hair"]): HeroAppearance["hair"] {
+  const map: Partial<Record<HeroAppearance["hair"], HeroAppearance["hair"]>> = {
+    crop: "coils", afroShort: "afro", taper: "coils", cornrows: "braids", locsShort: "locs", twists: "locs", sponge: "coils", afroBig: "afro",
+  };
+  return map[h] ?? h;
+}
+
 export const OUTFITS: { id: HeroAppearance["outfit"]; label: LText }[] = [
   { id: "karabela", label: L("Tenue karabela", "Karabela outfit", "Rad karabela") },
   { id: "overalls", label: L("Salopette d'inventeur", "Inventor overalls", "Salopèt envantè") },
@@ -42,9 +76,6 @@ export const BUILDS: { id: NonNullable<HeroAppearance["build"]>; label: LText }[
   { id: "medium", label: L("Moyenne", "Medium", "Mwayen") },
   { id: "round", label: L("Ronde", "Round", "Won") },
 ];
-
-/** Le garçon peint n'existe qu'avec ses boucles courtes, noires : même coiffure dans les pages dessinées. */
-export const BOY_HAIR = { hair: "coils", hairColor: "#1B1210" } as const;
 
 /** Le maquillage de fête n'est proposé qu'aux filles (pas au garçon peint). */
 export function canWearMakeup(a: Pick<HeroAppearance, "figure">): boolean {

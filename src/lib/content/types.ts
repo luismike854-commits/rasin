@@ -91,7 +91,10 @@ export type Place = {
 
 export type HeroAppearance = {
   skin: string;
-  hair: "afro" | "puffs" | "braids" | "coils" | "locs" | "bantu" | "headwrap";
+  hair:
+    | "afro" | "puffs" | "braids" | "coils" | "locs" | "bantu" | "headwrap"
+    // coiffures du garçon peint
+    | "crop" | "afroShort" | "taper" | "cornrows" | "locsShort" | "twists" | "sponge" | "afroBig";
   hairColor: string;
   outfit: "karabela" | "overalls" | "tunic" | "explorer" | "dress" | "shirt";
   outfitColor: string;

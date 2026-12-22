@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ACCESSORIES, HAIR_STYLES, OUTFITS, SKIN_TONES } from "@/lib/content/options";
+import { ACCESSORIES, BOY_HAIR_STYLES, HAIR_STYLES, OUTFITS, SKIN_TONES } from "@/lib/content/options";
 import { PAINTED_COMPANIONS, PAINTED_COVERS, PAINTED_OBJECTS, PAINTED_SCENES, STORY_PAINTED_SCENES, paintedHeroLayers, paintedHeroLayerSpecs } from "@/lib/content/art";
 import { BOY_ACCESSORY_OFFSETS } from "@/lib/content/boy-offsets";
 
@@ -16,9 +16,9 @@ describe("illustrations peintes", () => {
     }
   });
 
-  it("chaque corpulence a ses corps peints, fille et garçon, dans les deux poses", () => {
-    for (const build of ["slim", "medium", "round"] as const) for (const skin of SKIN_TONES) for (const outfit of OUTFITS) for (const figure of [undefined, "boy"] as const) for (const pose of [undefined, "move"] as const) {
-      const layers = paintedHeroLayers({ skin, hair: "afro", hairColor: "#1B1210", outfit: outfit.id, outfitColor: "#6950B5", accessory: "none", build, figure }, pose);
+  it("chaque corpulence et chaque coiffure ont leurs images peintes, fille et garçon, dans les deux poses", () => {
+    for (const build of ["slim", "medium", "round"] as const) for (const skin of SKIN_TONES) for (const outfit of OUTFITS) for (const figure of [undefined, "boy"] as const) for (const pose of [undefined, "move"] as const) for (const { id: hair } of figure === "boy" ? BOY_HAIR_STYLES : HAIR_STYLES) {
+      const layers = paintedHeroLayers({ skin, hair, hairColor: "#1B1210", outfit: outfit.id, outfitColor: "#6950B5", accessory: "none", build, figure }, pose);
       for (const l of layers) expect(existsSync(pub(l)), l).toBe(true);
     }
   });

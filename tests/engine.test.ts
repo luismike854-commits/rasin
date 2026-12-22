@@ -120,9 +120,12 @@ describe("héros", () => {
     expect(buildReferenceSheet(painted).promptEn).toContain("carnival stars");
     expect(buildReferenceSheet(hero).promptEn).not.toContain("face paint");
     // le maquillage est réservé aux filles : retiré pour le garçon peint
-    const boy = heroInputSchema.parse({ ...hero, appearance: { ...hero.appearance, figure: "boy", hair: "headwrap", makeup: "stars" } });
+    const boy = heroInputSchema.parse({ ...hero, appearance: { ...hero.appearance, figure: "boy", makeup: "stars" } });
     expect(boy.appearance.makeup).toBeUndefined();
-    expect(boy.appearance.hair).toBe("coils"); // le garçon garde ses boucles, même dans les pages dessinées
+    // coiffures propres à chaque figure : une coiffure de l'autre liste est remplacée par la plus proche
+    expect(heroInputSchema.parse({ ...hero, appearance: { ...hero.appearance, figure: "boy", hair: "taper" } }).appearance.hair).toBe("taper");
+    expect(heroInputSchema.parse({ ...hero, appearance: { ...hero.appearance, figure: "boy", hair: "puffs" } }).appearance.hair).toBe("coils");
+    expect(heroInputSchema.parse({ ...hero, appearance: { ...hero.appearance, hair: "afroBig" } }).appearance.hair).toBe("afro");
     expect(buildReferenceSheet({ ...hero, appearance: { ...hero.appearance, figure: "boy" as const, makeup: "stars" as const } }).promptEn).not.toContain("face paint");
     // corpulence : facultative, limitée aux trois choix, reprise dans la fiche visuelle
     expect(heroInputSchema.safeParse({ ...hero, appearance: { ...hero.appearance, build: "round" } }).success).toBe(true);

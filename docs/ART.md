@@ -92,6 +92,16 @@ python3 -I scripts/art/build_boy.py <dossier revora-garcon> public/art/heroes/bo
 
 Le script écrit `offsets.json`, qu'il faut recopier dans `boy-offsets.ts`. `<dossier revora-garcon>` est obtenu en extrayant ensemble les quatre archives « REVORA_Garcon_0x ».
 
+## Coiffures du garçon peint
+
+Le garçon a neuf coiffures : ses boucles d'origine (`coils`) et huit coiffures tirées de la bibliothèque « REVORA_Coiffures_Garcon » (portraits détourés du même garçon) : coupe courte, afro court, dégradé, tresses collées, locks courtes, vanilles, boucles éponge, afro volume. La fille garde ses sept coiffures ; une coiffure de l'autre liste est remplacée par la plus proche (`fitHair`), et le héros dessiné prend la coiffure dessinée la plus proche (`drawnHair`).
+
+`scripts/art/build_boy_hair.py <dossier portraits> public/art/heroes` produit :
+- `boy/{stand|move}/head-{coiffure}-{carnation}.webp` : la tête complète du portrait, calée sur les yeux de la figure de référence, recolorée vers chaque carnation (transfert Lab mesuré sur les joues), coupée en fondu sous le menton ;
+- une version `-bald` de chaque figure (corpulences comprises), dont les boucles d'origine sont effacées.
+
+L'application pose la tête avec le décalage de la figure (`BOY_ACCESSORY_OFFSETS`), comme les accessoires. À relancer après `build_boy.py` et `build_builds.py`.
+
 ## Corpulences
 
 Le créateur propose trois corpulences : fine, moyenne et ronde. Les bibliothèques n'ont qu'une silhouette : `scripts/art/build_builds.py` en tire les versions `-slim` et `-round` de chaque corps peint (fille, garçon debout et en mouvement), en élargissant ou en affinant le corps sous le cou. La tête n'est pas touchée, donc les coiffures, les oreilles, les accessoires et le maquillage restent alignés. Le facteur diminue vers les pieds, pour que les chaussures gardent leur taille, et il est limité pour que la figure reste dans son cadre.
