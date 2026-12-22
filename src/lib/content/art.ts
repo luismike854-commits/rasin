@@ -26,6 +26,8 @@ export type PaintedScene = {
   onlyStories?: string[];
   /** Le décor peint ne convient pas à ces aventures. */
   exceptStories?: string[];
+  /** Éléments dessinés ajoutés sur le décor peint (cerfs-volants, tourbillon) et teinte éventuelle. */
+  overlay?: "kites" | "whirlwind";
 };
 
 const box = (x: number, y: number, width = 0.15, height = 0.36): Box => ({ x, y, width, height });
@@ -81,6 +83,11 @@ export const STORY_PAINTED_SCENES: Record<string, Partial<Record<SceneKey, Paint
   // « La ville qui chante » : la chanson de l'enfant réveille la rue.
   "le-livre-que-personne-n-a-encore-ecrit": {
     "song-sky": { mood: "day", src: "/art/decors/singing-city.webp", hero: box(0.43, 0.5), companion: comp(0.58, 0.7) },
+  },
+  // La Grande Course des cerfs-volants : les pinèdes du massif de la Selle, avec les kap dans le ciel.
+  "la-grande-course-des-cerfs-volants": {
+    "kite-race": { mood: "day", src: "/art/decors/mountain-pines.webp", hero: box(0.42, 0.53), companion: comp(0.58, 0.72, 0.1, 0.16), overlay: "kites" },
+    whirlwind: { mood: "day", src: "/art/decors/mountain-pines.webp", hero: box(0.2, 0.53), companion: comp(0.36, 0.72, 0.1, 0.16), overlay: "whirlwind" },
   },
   // L'arbre de vie en fer découpé, sur la montagne.
   "les-oiseaux-de-fer-de-noailles": {
