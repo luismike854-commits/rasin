@@ -37,6 +37,14 @@ export const ACCESSORIES: { id: HeroAppearance["accessory"]; label: LText }[] = 
   { id: "backpack", label: L("Sac d'aventure", "Adventure bag", "Sak avanti") },
 ];
 
+export const MAKEUPS: { id: NonNullable<HeroAppearance["makeup"]>; label: LText }[] = [
+  { id: "none", label: L("Aucun", "None", "Okenn") },
+  { id: "blush", label: L("Joues roses", "Rosy cheeks", "Machwè woz") },
+  { id: "glitter", label: L("Paillettes dorées", "Gold glitter", "Ti payèt lò") },
+  { id: "stars", label: L("Étoiles de Kanaval", "Carnival stars", "Zetwal Kanaval") },
+  { id: "flower", label: L("Fleur d'hibiscus", "Hibiscus flower", "Flè choublak") },
+];
+
 /* ---------- Personnalité, talents, compagnons ---------- */
 
 /** `phrase` est un groupe nominal utilisé dans les histoires : « Avec {trait}, … ». */

@@ -47,6 +47,8 @@ La bibliothèque fournie contient des personnages complets : 6 carnations en sal
 2. Il efface tout ce qui dépasse le cou, puis greffe la tête rasée de la base. Sous le menton, seule la peau du cou est conservée, avec un fondu.
 3. Il recolore la peau dans chacune des 6 carnations. La teinte cible est mesurée sur les variantes peintes fournies ; la salopette utilise directement ces variantes.
 4. Il ramène tout dans le repère de la base. Les coiffures et les accessoires y sont réglés **une seule fois**, et ce réglage vaut pour toutes les tenues.
+5. Les coiffures, dessinées pour une tête vue de face, sont tournées de 14 à 16° pour suivre la tête de la base, qui est de trois quarts et levée. Elles sont ensuite effacées sur le visage (`FACE_ZONE`, limitée à la tête), pour ne jamais couvrir le front, les sourcils ni les yeux. Le chapeau de paille est incliné de la même façon. Pour ne refaire que les coiffures, les oreilles et les accessoires : ajoutez `--coiffures` à la commande.
+6. Avec les coiffures dégagées (pompons, tresses, boucles, locks, nœuds bantous), l'oreille de la base est redessinée par-dessus les cheveux, dans chaque carnation (`/art/heroes/ear/`, voir `EAR_OVER_HAIR`). Sinon, les cheveux la recouvraient à moitié.
 
 Les images produites partagent toutes le même cadre (420 × 801, pieds en bas). L'application superpose trois calques, du fond vers l'avant : le corps, la coiffure, puis l'accessoire. Voir `paintedHeroLayers()`. Les 252 combinaisons carnation × coiffure × tenue ont donc une version peinte.
 
@@ -72,7 +74,7 @@ Une seconde bibliothèque, « revora-garcon », fournit un personnage masculin d
 Dans le créateur, la tuile « Un garçon » choisit ce personnage. La donnée correspondante est `appearance.figure = "boy"`. Le script `scripts/art/build_boy.py` prépare les images :
 
 1. Il ramène chaque figure dans un cadre commun de 600 × 801 : même hauteur, pieds en bas, tête centrée.
-2. Il recolore la peau des 5 autres tenues vers chacune des 6 carnations. La teinte cible est la médiane du visage des variantes de carnation de la même pose.
+2. Il recolore la peau des 5 autres tenues vers chacune des 6 carnations. La teinte cible est la médiane du visage des variantes de carnation de la même pose. La peau est repérée par sa chroma (espace Lab), proche de celle du visage : ainsi, les pantalons bruns ou beiges ne sont pas recolorés. Les petits trous du masque sont bouchés, pour éviter une peau marbrée.
 3. Il pose les lunettes et le chapeau de paille une fois par pose. Pour chaque figure, il mesure ensuite le petit décalage du visage par corrélation. Ces décalages sont dans `src/lib/content/boy-offsets.ts`.
 
 Une page d'histoire peut demander la pose en mouvement avec `pose: "move"`. Les pages d'action des deux nouvelles aventures le font. Dans la bibliothèque du garçon, le short et le gilet remplacent la robe à volants : le créateur l'affiche sous ce nom.
@@ -89,6 +91,12 @@ python3 -I scripts/art/build_boy.py <dossier revora-garcon> public/art/heroes/bo
 ```
 
 Le script écrit `offsets.json`, qu'il faut recopier dans `boy-offsets.ts`. `<dossier revora-garcon>` est obtenu en extrayant ensemble les quatre archives « REVORA_Garcon_0x ».
+
+## Maquillage de fête
+
+Le créateur propose un maquillage de jeu, inspiré du Kanaval : joues roses, paillettes dorées, étoiles ou fleur d'hibiscus (`appearance.makeup`). Il est proposé à tous les enfants, filles et garçons. Volontairement, il ne propose aucun maquillage d'adulte : ni rouge à lèvres, ni fard à paupières.
+
+Le maquillage est dessiné en SVG, par-dessus le corps et sous la coiffure et les accessoires, dans `src/components/art/Makeup.tsx`. Il n'y a donc aucune image supplémentaire. La position des joues de chaque figure peinte se trouve dans `PAINTED_FACES` (`src/lib/content/art.ts`). Pour le garçon, elle suit le décalage mesuré pour chaque tenue. Le maquillage est aussi décrit dans la fiche visuelle envoyée au service d'illustrations IA.
 
 ## Ajouter des illustrations
 

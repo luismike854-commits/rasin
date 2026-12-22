@@ -1,5 +1,6 @@
 import type { HeroAppearance } from "@/lib/content/types";
-import { PAINTED_HERO_TOP, paintedHeroLayerSpecs, paintedHeroSize } from "@/lib/content/art";
+import { PAINTED_HERO_TOP, paintedFace, paintedHeroLayerSpecs, paintedHeroSize } from "@/lib/content/art";
+import { DRAWN_FACE, MakeupLayer } from "./Makeup";
 
 /**
  * Héros illustré (vectoriel), dessiné uniquement à partir de la fiche de référence :
@@ -199,6 +200,7 @@ export function HeroFigure({ a, x = 0, y = 0, scale = 1, flip = false }: { a: He
       <path d="M44 53 Q49 50 54 53 M66 53 Q71 50 76 53" stroke={shade(a.hairColor, 10)} strokeWidth="2" fill="none" strokeLinecap="round" />
       <ellipse cx="42" cy="72" rx="5" ry="3" fill="#E78FB3" opacity=".35" />
       <ellipse cx="78" cy="72" rx="5" ry="3" fill="#E78FB3" opacity=".35" />
+      <MakeupLayer makeup={a.makeup} face={DRAWN_FACE} />
       <path d="M58 66 Q60 70 62 66" stroke={skinDark} strokeWidth="2" fill="none" strokeLinecap="round" />
       <path d="M50 76 Q60 85 70 76" stroke="#7A2E2E" strokeWidth="3" fill="#fff" strokeLinecap="round" />
       {a.accessory === "glasses" && (
@@ -238,8 +240,37 @@ export function PaintedHeroFigure({ a, cx, bottom, height, pose }: { a: HeroAppe
   const w = W * k, h = H * k;
   return (
     <g>
-      {paintedHeroLayerSpecs(a, pose).map((l) => <image key={l.src} href={l.src} x={cx - w / 2 + (l.dx ?? 0) * k} y={bottom - h + (l.dy ?? 0) * k} width={w} height={h} />)}
+      <g transform={`translate(${cx - w / 2} ${bottom - h}) scale(${k})`}>
+        <PaintedLayers a={a} pose={pose} />
+      </g>
     </g>
+  );
+}
+
+/** Calques peints dans le repère du cadre : corps, maquillage, puis coiffure et accessoire. */
+function PaintedLayers({ a, pose }: { a: HeroAppearance; pose?: "move" }) {
+  const { width, height } = paintedHeroSize(a);
+  const [body, ...rest] = paintedHeroLayerSpecs(a, pose);
+  const { face, dx, dy } = paintedFace(a, pose);
+  const img = (l: { src: string; dx?: number; dy?: number }) => <image key={l.src} href={l.src} x={l.dx ?? 0} y={l.dy ?? 0} width={width} height={height} />;
+  return (
+    <>
+      {img(body)}
+      <g transform={`translate(${dx} ${dy})`}><MakeupLayer makeup={a.makeup} face={face} /></g>
+      {rest.map(img)}
+    </>
+  );
+}
+
+/** Gros plan sur le visage du héros peint (vignettes du maquillage). */
+export function HeroFace({ a, size = 96, className }: { a: HeroAppearance; size?: number; className?: string }) {
+  const { face, dx, dy } = paintedFace(a);
+  const w = a.figure === "boy" ? 160 : 215;
+  const x = face.near.x + dx - w * 0.42, y = face.near.y + dy - w * 0.7;
+  return (
+    <svg viewBox={`${x} ${y} ${w} ${w}`} width={size} height={size} className={className} aria-hidden="true">
+      <PaintedLayers a={{ ...a, accessory: "none" }} />
+    </svg>
   );
 }
 
@@ -250,9 +281,7 @@ export function HeroAvatar({ a, size = 160, className, drawn = false }: { a: Her
     return (
       <span className={`relative inline-block ${className ?? ""}`} style={{ width: size, height }} aria-hidden="true">
         <svg viewBox={`0 0 ${paintedHeroSize(a).width} ${paintedHeroSize(a).height}`} preserveAspectRatio="xMidYMax meet" className="absolute inset-0 h-full w-full">
-          {paintedHeroLayerSpecs(a).map((l) => (
-            <image key={l.src} href={l.src} x={l.dx ?? 0} y={l.dy ?? 0} width={paintedHeroSize(a).width} height={paintedHeroSize(a).height} />
-          ))}
+          <PaintedLayers a={a} />
         </svg>
       </span>
     );

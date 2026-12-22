@@ -1,6 +1,6 @@
 """Assemble les héros peints de RÈVORA à partir de la bibliothèque « revora-heros ».
 
-Usage : python3 -I scripts/art/build_heroes.py <dossier revora-heros> <dossier de sortie>
+Usage : python3 -I scripts/art/build_heroes.py <dossier revora-heros> <dossier de sortie> [--coiffures]
 
 Principe (voir docs/ART.md) :
 - chaque tenue (et la salopette dans les 6 carnations) est un personnage complet ;
@@ -13,9 +13,10 @@ Principe (voir docs/ART.md) :
 import json, os, sys
 import numpy as np
 import cv2
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 SRC, OUT = sys.argv[1], sys.argv[2]
+ONLY_HAIR = sys.argv[3:] == ["--coiffures"]  # ne refait que les coiffures
 SKINS = ["F1C9A5", "D9A27A", "B9794F", "8D5A3B", "6B4128", "4A2C1C"]
 OUTFITS = {  # id de l'application -> fichier de tenue (salopette : variantes de carnation)
     "karabela": "karabela", "tunic": "tunique", "explorer": "veste", "dress": "robe", "shirt": "chemise",
@@ -23,14 +24,20 @@ OUTFITS = {  # id de l'application -> fichier de tenue (salopette : variantes de
 HAIRS = {"afro": "afro", "puffs": "pompons", "braids": "tresses", "coils": "boucles",
          "locs": "locks", "bantu": "bantous", "headwrap": "mouchwa"}
 # Placement dans le repère de la base neutre debout (x, y, largeur, rotation°) ; réglé à l'œil.
-HAIR_POS = {"afro": (420, 285, 335, 0), "pompons": (455, 325, 300, 0), "tresses": (450, 330, 300, 0),
-            "locks": (440, 300, 305, 0), "bantous": (445, 320, 300, 0), "mouchwa": (455, 330, 300, 0),
-            "boucles": (450, 322, 300, 0)}
+# Les pièces sont dessinées pour une tête de face : la rotation (14 à 16°) les incline
+# comme la tête de la base, levée et de trois quarts.
+HAIR_POS = {"afro": (405, 272, 335, 14), "pompons": (440, 310, 300, 14), "tresses": (432, 312, 295, 16),
+            "locks": (422, 286, 300, 16), "bantous": (428, 304, 295, 16), "mouchwa": (440, 312, 300, 14),
+            "boucles": (435, 312, 290, 14)}
 ACC_POS = {"glasses": ("lunettes", (563, 348, 208, 21)),
-           "strawhat": ("chapeau", (450, 240, 315, -8)),
-           "strawhat-high": ("chapeau", (440, 205, 330, -8))}
+           "strawhat": ("chapeau", (438, 210, 310, 8)),
+           "strawhat-high": ("chapeau", (428, 180, 330, 10))}
 NECK, BAND = 612, 30          # ligne de raccord du cou dans la base
 FACE = (540, 440, 720, 590)   # zone du visage servant au repérage
+# Visage de la base (tête de trois quarts, levée) : les coiffures, dessinées pour une tête de face,
+# sont effacées sous cette ligne pour ne jamais couvrir le front, les sourcils ni les yeux.
+FACE_ZONE = [(560, 455), (572, 428), (594, 410), (626, 400), (662, 398), (694, 406), (714, 428),
+             (730, 470), (730, 640), (560, 640)]
 CROP = (250, 205, 950, 1540)  # cadre commun final, dans le repère de la base
 SCALE = 0.6                   # 700 x 1335 -> 420 x 801
 
@@ -117,14 +124,32 @@ def body(v, sk, own_skin):
     c.alpha_composite(recolor(head, base_m, base_src, refs[sk]))
     return c, round(mv, 3), round(s, 3)
 
-for sk in SKINS:
+for sk in ([] if ONLY_HAIR else SKINS):
     c, mv, s = body(load(f"variantes/carnations/debout/{sk}.png"), sk, sk)
     finish(c, f"{OUT}/body/overalls-{sk}.webp"); report["bodies"][f"overalls-{sk}"] = [mv, s]
     for oid, f in OUTFITS.items():
         c, mv, s = body(load(f"variantes/tenues/debout/{f}.png"), sk, None)
         finish(c, f"{OUT}/body/{oid}-{sk}.webp"); report["bodies"][f"{oid}-{sk}"] = [mv, s]
+def face_cut(img):
+    """Efface la coiffure sur le visage seulement (zone FACE_ZONE ∩ tête de la base)."""
+    m = Image.new("L", (1200, 1800), 0); ImageDraw.Draw(m).polygon(FACE_ZONE, fill=255)
+    skull = Image.fromarray(((np.array(base)[:, :, 3] > 128) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(15))
+    m = Image.fromarray(np.minimum(np.array(m), np.array(skull)))
+    m = np.array(m.filter(ImageFilter.GaussianBlur(5))).astype(float) / 255
+    a = np.array(img); a[:, :, 3] = (a[:, :, 3] * (1 - m)).astype(np.uint8)
+    return Image.fromarray(a, "RGBA")
+
 for hid, f in HAIRS.items():
-    finish(place(load(f"coiffures/{f}.png"), HAIR_POS[f]), f"{OUT}/hair/{hid}.webp")
+    finish(face_cut(place(load(f"coiffures/{f}.png"), HAIR_POS[f])), f"{OUT}/hair/{hid}.webp")
+# Oreille de la base, posée au-dessus des coiffures qui la recouvraient mal (voir EAR_OVER_HAIR
+# dans src/lib/content/art.ts) : même recoloration que la tête greffée, bord avant fondu dans la joue.
+EAR = [(527, 511), (541, 510), (554, 515), (561, 525), (563, 540), (566, 556), (560, 566),
+       (545, 569), (529, 564), (515, 551), (509, 536), (513, 521)]
+ear_m = Image.new("L", (1200, 1800), 0); ImageDraw.Draw(ear_m).polygon(EAR, fill=255)
+ear_m = np.array(ear_m.filter(ImageFilter.GaussianBlur(1.5))).astype(float) / 255
+for sk in SKINS:
+    e = np.array(recolor(head, base_m, base_src, refs[sk])); e[:, :, 3] = (e[:, :, 3] * ear_m).astype(np.uint8)
+    finish(Image.fromarray(e, "RGBA"), f"{OUT}/ear/{sk}.webp")
 for aid, (f, pos) in ACC_POS.items():
     finish(place(load(f"accessoires/{f}.png"), pos), f"{OUT}/accessory/{aid}.webp")
 print(json.dumps(report, indent=1))

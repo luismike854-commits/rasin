@@ -5,11 +5,11 @@ import { SAMPLE_BOY, SAMPLE_GIRL } from "@/lib/content/samples";
 
 /** Le garçon peint porte un short et un gilet à la place de la robe à volants. */
 const BOY_DRESS_LABEL = L("Short et gilet", "Shorts and vest", "Bout pantalon ak jile");
-import { HeroAvatar } from "@/components/art/HeroFigure";
+import { HeroAvatar, HeroFace } from "@/components/art/HeroFigure";
 import { PAINTED_ACCESSORIES } from "@/lib/content/art";
 import { CompanionAvatar } from "@/components/art/CompanionFigure";
 import {
-  ACCESSORIES, COMPANIONS, HAIR_COLORS, HAIR_STYLES, OUTFIT_COLORS, OUTFITS, PERSONALITIES, SKIN_TONES, TALENTS,
+  ACCESSORIES, COMPANIONS, MAKEUPS, HAIR_COLORS, HAIR_STYLES, OUTFIT_COLORS, OUTFITS, PERSONALITIES, SKIN_TONES, TALENTS,
 } from "@/lib/content/options";
 import type { HeroInput } from "@/lib/content/types";
 import { buildReferenceSheet } from "@/lib/engine/hero";
@@ -126,7 +126,7 @@ export function HeroCreator({ t, locale, initial, heroId, childrenProfiles }: {
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {HAIR_STYLES.map((h) => (
                   <button key={h.id} type="button" className="choice-tile p-2" data-active={a.hair === h.id} onClick={() => setA({ hair: h.id })}>
-                    <HeroAvatar a={{ ...a, hair: h.id, accessory: "none" }} size={70} drawn={a.figure === "boy"} /><span className="text-xs">{tr(h.label, locale)}</span>
+                    {a.figure === "boy" ? <HeroAvatar a={{ ...a, hair: h.id, accessory: "none" }} size={70} drawn /> : <HeroFace a={{ ...a, hair: h.id }} size={84} className="mx-auto rounded-full bg-nuit/40" />}<span className="text-xs">{tr(h.label, locale)}</span>
                   </button>
                 ))}
               </div>
@@ -147,6 +147,16 @@ export function HeroCreator({ t, locale, initial, heroId, childrenProfiles }: {
                 {ACCESSORIES.map((x) => <button key={x.id} type="button" className="choice-tile px-3 py-2 text-sm" data-active={a.accessory === x.id} onClick={() => setA({ accessory: x.id })}>{tr(x.label, locale)}</button>)}
               </div>
               {!PAINTED_ACCESSORIES.includes(a.accessory) && a.accessory !== "none" && <p className="mt-1 text-xs text-creme/60">{t.hero.accessoryHint}</p>}</div>
+            <div><span className="label text-creme/80">{t.hero.makeup}</span>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                {MAKEUPS.map((m) => (
+                  <button key={m.id} type="button" className="choice-tile overflow-hidden p-2" data-makeup={m.id} data-active={(a.makeup ?? "none") === m.id} onClick={() => setA({ makeup: m.id })}>
+                    <HeroFace a={{ ...a, makeup: m.id }} size={88} className="mx-auto rounded-full bg-nuit/40" />
+                    <span className="text-xs">{tr(m.label, locale)}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1 text-xs text-creme/60">{t.hero.makeupHint}</p></div>
           </div>
         )}
 

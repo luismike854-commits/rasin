@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { COMPANIONS, HAIR_STYLES, OUTFITS, ACCESSORIES, PERSONALITIES, TALENTS } from "@/lib/content/options";
+import { COMPANIONS, HAIR_STYLES, OUTFITS, ACCESSORIES, PERSONALITIES, TALENTS, MAKEUPS } from "@/lib/content/options";
 import type { HeroAppearance, HeroInput, ReferenceSheet } from "@/lib/content/types";
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
@@ -21,11 +21,17 @@ export const heroInputSchema = z.object({
     outfitColor: hex,
     accessory: z.enum(ACCESSORIES.map((a) => a.id) as [HeroAppearance["accessory"], ...HeroAppearance["accessory"][]]),
     figure: z.enum(["boy"]).optional(),
+    makeup: z.enum(MAKEUPS.map((m) => m.id) as [NonNullable<HeroAppearance["makeup"]>, ...NonNullable<HeroAppearance["makeup"]>[]]).optional(),
   }),
   personality: z.enum(PERSONALITIES.map((p) => p.id) as [string, ...string[]]),
   talents: z.array(z.enum(TALENTS.map((t) => t.id) as [string, ...string[]])).min(1).max(3),
   companion: z.enum(COMPANIONS.map((c) => c.id) as [string, ...string[]]),
 });
+
+const MAKEUP_EN: Record<NonNullable<HeroAppearance["makeup"]>, string> = {
+  none: "", blush: "soft rosy cheeks", glitter: "a few gold glitter dots on the cheeks",
+  stars: "small painted carnival stars on one cheek", flower: "a small painted hibiscus flower on one cheek",
+};
 
 const HAIR_EN: Record<HeroAppearance["hair"], string> = {
   afro: "a round afro", puffs: "two afro puffs", braids: "long braids with gold beads", coils: "short coily hair",
@@ -52,6 +58,7 @@ export function heroVisualPrompt(input: Pick<HeroInput, "age" | "appearance" | "
     a.figure === "boy" ? "short dark curly hair" : `${HAIR_EN[a.hair]} (hair color ${a.hairColor})`,
     `wearing ${a.figure === "boy" && a.outfit === "dress" ? "shorts and an embroidered vest" : OUTFIT_EN[a.outfit]} in ${a.outfitColor}`,
     ACC_EN[a.accessory] && `with ${ACC_EN[a.accessory]}`,
+    a.makeup && a.makeup !== "none" && `with ${MAKEUP_EN[a.makeup]} (playful children's face paint)`,
     companion && `always accompanied by ${companion.name}, ${companion.kind.en}`,
   ].filter(Boolean);
   return `${parts.join(", ")}. Warm, detailed children's book illustration, consistent character design, no text.`;

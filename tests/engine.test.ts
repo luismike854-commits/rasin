@@ -113,6 +113,12 @@ describe("héros", () => {
   it("valide un prénom simple et refuse les données sensibles", () => {
     expect(heroInputSchema.safeParse(hero).success).toBe(true);
     expect(heroInputSchema.safeParse({ ...hero, name: "test@mail.com" }).success).toBe(false);
+    // maquillage de jeu : facultatif, limité aux styles prévus, repris dans la fiche visuelle
+    const painted = { ...hero, appearance: { ...hero.appearance, makeup: "stars" as const } };
+    expect(heroInputSchema.safeParse(painted).success).toBe(true);
+    expect(heroInputSchema.safeParse({ ...hero, appearance: { ...hero.appearance, makeup: "lipstick" } }).success).toBe(false);
+    expect(buildReferenceSheet(painted).promptEn).toContain("carnival stars");
+    expect(buildReferenceSheet(hero).promptEn).not.toContain("face paint");
     expect(heroInputSchema.safeParse({ ...hero, name: "0601020304" }).success).toBe(false);
   });
   it("produit une fiche de référence visuelle stable", () => {
