@@ -22,7 +22,7 @@ RÈVORA dispose de deux styles d'illustration :
 | 6 objets magiques | `public/art/objects/` | Atelier de création |
 | Héros (6 tenues × 6 carnations, 7 coiffures, 2 accessoires) | `public/art/heroes/` | Décors peints, créateur de héros, bibliothèque |
 
-Les six aventures du catalogue ont leur couverture et tous leurs décors en peinture. Deux décors sont propres à une aventure (`STORY_PAINTED_SCENES` dans `src/lib/content/art.ts`) : « La ville qui chante » (`singing-city`, page `song-sky` du *Livre que personne n'a encore écrit*) et « L'arbre de vie en métal » (`iron-tree-mountain`, page `mountain-pines` des *Oiseaux de fer*, arbre imaginaire inspiré du fer découpé, sans reproduire d'œuvre existante). Ces deux images ont été livrées en 1586 × 992 : une version plus grande (2400 × 1500) serait plus nette sur grand écran.
+Les six premières aventures du catalogue ont leur couverture et tous leurs décors en peinture. Deux décors sont propres à une aventure (`STORY_PAINTED_SCENES` dans `src/lib/content/art.ts`) : « La ville qui chante » (`singing-city`, page `song-sky` du *Livre que personne n'a encore écrit*) et « L'arbre de vie en métal » (`iron-tree-mountain`, page `mountain-pines` des *Oiseaux de fer*, arbre imaginaire inspiré du fer découpé, sans reproduire d'œuvre existante). Ces deux images ont été livrées en 1586 × 992 : une version plus grande (2400 × 1500) serait plus nette sur grand écran.
 
 Les zones de placement livrées avec les décors sont marquées « provisoires ». Elles ont été vérifiées avec un héros peint ; seule la veillée au lakou a été ajustée, pour que l'enfant ne chevauche pas la famille assise.
 
@@ -70,3 +70,17 @@ python3 -I scripts/art/build_heroes.py <dossier revora-heros> public/art/heroes
 - **Décor** : exporter en WebP 8:5 (2400 × 1500 suffit), le déposer dans `public/art/decors/`, puis ajouter une entrée dans `PAINTED_SCENES`. Cette entrée précise l'ambiance (`night` ou `day`) et les zones normalisées (0 à 1) du héros et du compagnon. Utiliser `onlyStories` ou `exceptStories` si le décor ne convient qu'à certaines aventures.
 - **Couverture** : WebP 4:5, sans titre (l'application l'ajoute), à référencer dans `PAINTED_COVERS`.
 - **Héros** : de nouvelles tenues ou coiffures se règlent dans le script (`OUTFITS`, `HAIR_POS`). Le test `tests/art.test.ts` vérifie que chaque combinaison du créateur a bien ses images.
+
+## Décors à peindre pour les aventures d'action
+
+*La Grande Course des cerfs-volants* (Tè) et *Les Gardiens du récif* (Lanmè) réutilisent des décors peints existants
+(`mountain-pines`, `waterfall`, `island`) et cinq scènes encore dessinées. Pour chacune : paysage 16:10, au moins
+2400 × 1500, aucun personnage (le héros et le compagnon sont ajoutés par l'application), sol dégagé au centre, aucun texte.
+
+| Scène | Aventure | À peindre |
+|---|---|---|
+| `kite-race` | Cerfs-volants | Grande crête verte du massif de la Selle un matin de Pâques, ciel bleu rempli de dizaines de cerfs-volants colorés (kap) faits de papier et de bambou, pins et vallées au loin. |
+| `whirlwind` | Cerfs-volants | Montagnes de pins au crépuscule, un grand tourbillon de poussière dorée, joueur et pas effrayant, qui emporte des cerfs-volants colorés. |
+| `sea-storm` | Récif | Mer des Caraïbes en pleine tempête, vagues hautes comme des maisons, éclair, une barque de pêcheur haïtienne en bois peinte en bleu et rouge, voile blanche. Spectaculaire mais pas terrifiant. |
+| `reef` | Récif | Récif de corail sous la mer, lumière turquoise qui descend de la surface, coraux, poissons de toutes les couleurs, une tortue de mer (tortue imbriquée), sable clair au centre. |
+| `shipwreck` | Récif | Vieux navire en bois englouti, couché sur le sable, couvert d'algues et de coquillages, lumière bleue sombre, poissons, sans squelettes ni trésor de pirate. |

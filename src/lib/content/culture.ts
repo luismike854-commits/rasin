@@ -229,6 +229,19 @@ export const CULTURE_ENTRIES: CultureEntry[] = [
     ),
     sources: [{ label: "Étang Saumâtre", publisher: "Wikipedia", url: "https://en.wikipedia.org/wiki/%C3%89tang_Saum%C3%A2tre" }],
   },
+  {
+    slug: "tortues-marines",
+    title: L("Les tortues de mer", "Sea turtles", "Karèt ak tòti lanmè"),
+    body: L(
+      "Plusieurs espèces de tortues marines vivent dans la mer des Caraïbes, autour d'Haïti. Parmi elles, la tortue imbriquée, appelée « caret » en français et « karèt » en créole, se reconnaît à son bec pointu et à sa carapace aux écailles qui se chevauchent. Elle vit près des récifs de corail et se nourrit surtout d'éponges. Elle est aujourd'hui en danger critique d'extinction : il faut la protéger.",
+      "Several species of sea turtles live in the Caribbean Sea around Haiti. Among them, the hawksbill turtle, called “caret” in French and “karèt” in Creole, can be recognized by its pointed beak and its shell of overlapping scales. It lives near coral reefs and feeds mainly on sponges. Today it is critically endangered and needs to be protected.",
+      "Plizyè kalite tòti lanmè viv nan lanmè Karayib la, toutotou Ayiti. Pami yo, gen karèt la (« caret » an franse), ou rekonèt li ak bèk pwenti li ak kapral li ki gen kal ki monte youn sou lòt. Li viv toupre resif koray yo e li manje sitou eponj. Jodi a, li an gwo danje pou l disparèt: fò nou pwoteje l."
+    ),
+    sources: [
+      { label: "Tortue imbriquée", publisher: "Wikipédia", url: "https://fr.wikipedia.org/wiki/Tortue_imbriqu%C3%A9e" },
+      { label: "Hawksbill sea turtle", publisher: "Wikipedia", url: "https://en.wikipedia.org/wiki/Hawksbill_sea_turtle" },
+    ],
+  },
 ];
 
 export function cultureBySlug(slug: string): CultureEntry | undefined {

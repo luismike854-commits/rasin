@@ -25,7 +25,7 @@ export function integrationStatus(): IntegrationStatus[] {
     },
     {
       key: "translation", configured: has(env.ANTHROPIC_API_KEY), provider: "Anthropic Claude",
-      note: "Les 6 aventures sont déjà rédigées en kreyòl, français et anglais. La traduction IA ne sert qu'aux contenus générés.",
+      note: "Les 8 aventures sont déjà rédigées en kreyòl, français et anglais. La traduction IA ne sert qu'aux contenus générés.",
     },
     {
       key: "images", configured: has(env.OPENAI_API_KEY) && env.AI_IMAGES_ENABLED === "true", provider: `OpenAI Images (${env.AI_IMAGE_MODEL || "gpt-image-1"})`,

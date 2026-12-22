@@ -452,6 +452,60 @@ function FutureCity() {
   );
 }
 
+function Whirlwind({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} opacity=".9">
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <ellipse key={i} cx={(i % 2 ? 8 : -8) * (i / 2)} cy={-i * 38} rx={18 + i * 16} ry={7 + i * 3} fill="none" stroke="#F0D7A6" strokeWidth={4 - i * 0.4} opacity={0.35 + i * 0.1} />
+      ))}
+      <path d="M-10 0 Q30 -100 -40 -200 Q60 -150 90 -210" stroke="#E2BC7B" strokeWidth="3" fill="none" opacity=".6" />
+    </g>
+  );
+}
+
+function Fish({ x, y, s = 1, c = "#E2BC7B" }: { x: number; y: number; s?: number; c?: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse rx="16" ry="8" fill={c} />
+      <path d="M14 0 L28 -9 L28 9Z" fill={c} />
+      <circle cx="-8" cy="-2" r="2" fill="#17152D" />
+    </g>
+  );
+}
+
+function Turtle({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="-34" cy="-14" rx="16" ry="6" fill="#8FB56A" transform="rotate(-30 -34 -14)" />
+      <ellipse cx="34" cy="-14" rx="16" ry="6" fill="#8FB56A" transform="rotate(30 34 -14)" />
+      <ellipse cx="0" cy="0" rx="34" ry="24" fill="#8A5A2B" />
+      <path d="M-20 -8 L0 -18 L20 -8 L14 12 L-14 12Z" fill="#B98F4E" />
+      <circle cx="0" cy="-30" r="10" fill="#8FB56A" />
+    </g>
+  );
+}
+
+function Coral({ x, y, s = 1, c = "#E78FB3" }: { x: number; y: number; s?: number; c?: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} stroke={c} strokeWidth="8" strokeLinecap="round" fill="none">
+      <path d="M0 0 V-60 M0 -30 Q-20 -40 -24 -70 M0 -40 Q22 -50 26 -80" />
+    </g>
+  );
+}
+
+function Underwater({ dark = false }: { dark?: boolean }) {
+  return (
+    <g>
+      <rect width="800" height="500" fill={dark ? "#123247" : "#1F6A8A"} />
+      {[120, 300, 520, 680].map((rx, i) => (
+        <path key={i} d={`M${rx} 0 L${rx + 60} 0 L${rx + 160} 500 L${rx + 40} 500Z`} fill="#8FD0CC" opacity={dark ? 0.05 : 0.12} />
+      ))}
+      <path d="M0 430 Q200 400 400 430 T800 420 V500 H0Z" fill="#C9B07A" opacity=".8" />
+      {Array.from({ length: 14 }, (_, i) => <circle key={i} cx={40 + i * 55} cy={60 + ((i * 97) % 300)} r={2 + (i % 3)} fill="#F5E7CF" opacity=".4" />)}
+    </g>
+  );
+}
+
 function Comets() {
   return (
     <g>
@@ -606,6 +660,31 @@ const SCENES: Record<SceneKey, SceneDef> = {
     sky: "dusk",
     draw: () => (<><path d="M0 230 Q200 180 400 220 T800 210 V280 H0Z" fill="#5A4A6A" /><rect x="0" y="270" width="800" height="230" fill="#4A9B98" /><path d="M0 300 H800 M0 340 H800" stroke="#8FD0CC" strokeWidth="2" opacity=".5" />{[[120, 360], [170, 370], [230, 355], [280, 372]].map(([fx, fy], i) => <Flamingo key={i} x={fx} y={fy} s={1} />)}<g transform="translate(650 310)"><ellipse cx="0" cy="0" rx="60" ry="8" fill="#3E6B3F" /><circle cx="50" cy="-4" r="4" fill="#E2BC7B" /></g><path d="M0 440 Q400 410 800 450 V500 H0Z" fill="#B98F4E" /></>),
     hero: { x: 460, y: 240, s: 0.85 }, companion: { x: 590, y: 380, s: 0.8 },
+  },
+  "kite-race": {
+    sky: "day",
+    draw: () => (<><Cloud x={160} y={110} s={1.6} o={0.7} /><Cloud x={620} y={80} s={1.3} o={0.6} /><path d="M0 320 L180 200 L330 290 L500 170 L660 270 L800 210 V500 H0Z" fill="#33716F" /><path d="M0 400 L220 300 L430 380 L640 310 L800 360 V500 H0Z" fill="#2F5E36" />{[[60, 430, 1], [740, 440, 1.1], [150, 460, 0.8]].map(([px, py, ps], i) => <Pine key={i} x={px} y={py} s={ps} />)}<Kite x={120} y={90} s={0.9} c1="#C8553D" c2="#E2BC7B" /><Kite x={260} y={150} s={0.7} c1="#6950B5" c2="#4A9B98" /><Kite x={520} y={70} s={1.1} c1="#E78FB3" c2="#6950B5" /><Kite x={690} y={140} s={0.8} c1="#2F6FB5" c2="#E2BC7B" /><Kite x={400} y={120} s={0.6} c1="#3E8E4F" c2="#F5E7CF" /></>),
+    hero: { x: 380, y: 250, s: 0.9 }, companion: { x: 520, y: 370, s: 0.8 },
+  },
+  whirlwind: {
+    sky: "dusk",
+    draw: () => (<><Cloud x={200} y={90} s={2} c="#3A3550" o={0.7} /><Cloud x={600} y={70} s={2.2} c="#3A3550" o={0.6} /><Hills base={380} colors={["#33716F", "#2F5E36", "#1F4D3A"]} /><Whirlwind x={620} y={380} s={1.1} /><Kite x={600} y={200} s={0.6} c1="#C8553D" c2="#E2BC7B" /><Kite x={660} y={260} s={0.5} c1="#6950B5" c2="#4A9B98" /><Kite x={570} y={300} s={0.5} c1="#E78FB3" c2="#2F6FB5" /></>),
+    hero: { x: 260, y: 240, s: 0.9 }, companion: { x: 400, y: 360, s: 0.8 },
+  },
+  "sea-storm": {
+    sky: "night",
+    draw: () => (<><Cloud x={200} y={80} s={2.4} c="#3A3550" o={0.8} /><Cloud x={620} y={60} s={2.2} c="#3A3550" o={0.8} /><path d="M520 40 L490 130 L520 130 L480 230" stroke="#F5E7CF" strokeWidth="5" fill="none" /><Sea y={300} c1="#1F4E7A" c2="#2F6FB5" /><path d="M0 330 Q120 240 240 330 T480 320 T800 310 V500 H0Z" fill="#2F6FB5" opacity=".8" /><g transform="rotate(-12 600 330)"><Boat x={600} y={330} s={1} /></g><path d="M0 420 Q160 360 320 420 T640 410 T800 400 V500 H0Z" fill="#1F4E7A" /></>),
+    hero: { x: 300, y: 240, s: 0.85 }, companion: { x: 430, y: 350, s: 0.8 },
+  },
+  reef: {
+    sky: "day",
+    draw: () => (<><Underwater /><Coral x={90} y={440} /><Coral x={170} y={450} s={0.8} c="#E2BC7B" /><Coral x={690} y={445} s={1.1} c="#C8553D" /><Coral x={740} y={455} s={0.7} /><Turtle x={620} y={170} s={1.1} /><Fish x={180} y={130} /><Fish x={230} y={160} s={0.7} c="#4A9B98" /><Fish x={480} y={90} s={0.8} c="#E78FB3" /></>),
+    hero: { x: 360, y: 240, s: 0.9 }, companion: { x: 500, y: 360, s: 0.8 },
+  },
+  shipwreck: {
+    sky: "night",
+    draw: () => (<><Underwater dark /><g transform="rotate(-8 560 380)"><path d="M380 380 L760 380 L720 450 L420 450Z" fill="#5A3A22" /><path d="M560 380 L560 200" stroke="#5A3A22" strokeWidth="8" /><path d="M564 210 L640 300 L564 300Z" fill="#9A8A7A" opacity=".6" /></g><Coral x={420} y={450} s={0.7} c="#E2BC7B" /><Fish x={160} y={160} s={0.8} c="#4A9B98" /><Fish x={700} y={140} s={0.7} /></>),
+    hero: { x: 220, y: 240, s: 0.9 }, companion: { x: 350, y: 360, s: 0.8 },
   },
   "dawn-home": {
     sky: "dawn",

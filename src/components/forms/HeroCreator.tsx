@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { SAMPLE_BOY, SAMPLE_GIRL } from "@/lib/content/samples";
 import { HeroAvatar } from "@/components/art/HeroFigure";
 import { PAINTED_ACCESSORIES } from "@/lib/content/art";
 import { CompanionAvatar } from "@/components/art/CompanionFigure";
@@ -106,6 +107,17 @@ export function HeroCreator({ t, locale, initial, heroId, childrenProfiles }: {
                 </select></label>
             </div>
             <p className="text-xs text-creme/60">🔒 {t.hero.privacy}</p>
+            <div><span className="label text-creme/80">{t.hero.startLook}</span>
+              <div className="grid grid-cols-2 gap-2 sm:max-w-sm">
+                {([["boy", SAMPLE_BOY, t.hero.lookBoy], ["girl", SAMPLE_GIRL, t.hero.lookGirl]] as const).map(([id, sample, label]) => (
+                  <button key={id} type="button" className="choice-tile p-2" data-start-look={id}
+                    data-active={a.hair === sample.appearance.hair && a.outfit === sample.appearance.outfit}
+                    onClick={() => setA({ hair: sample.appearance.hair, outfit: sample.appearance.outfit, accessory: "none" })}>
+                    <HeroAvatar a={{ ...a, hair: sample.appearance.hair, outfit: sample.appearance.outfit, accessory: "none" }} size={70} /><span className="text-xs">{label}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1 text-xs text-creme/60">{t.hero.startLookHint}</p></div>
             <div><span className="label text-creme/80">{t.hero.skin}</span><Swatches colors={SKIN_TONES} value={a.skin} onChange={(skin) => setA({ skin })} label={t.hero.skin} /></div>
             <div><span className="label text-creme/80">{t.hero.hair}</span>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">

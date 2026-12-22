@@ -51,7 +51,7 @@ const ht: Dict = {
   },
   hero: {
     title: "Kreyatè ewo", intro: "Desinen ewo avanti ou yo. Ou pa bezwen foto: tout bagay ilistre.",
-    drawnPreview: "Stil desen", colorsHint: "Koulè cheve ak koulè rad yo se pou liv ki desinen yo ; liv ki pentire yo kenbe koulè desen an.", accessoryHint: "Nan liv ki pentire yo, se sèlman linèt ak chapo pay la ki parèt pou kounye a.",
+    startLook: "Pou kòmanse", lookBoy: "Yon ti gason", lookGirl: "Yon ti fi", startLookHint: "Chwazi yon modèl, apre sa chanje sa w vle: cheve, rad, koulè.", drawnPreview: "Stil desen", colorsHint: "Koulè cheve ak koulè rad yo se pou liv ki desinen yo ; liv ki pentire yo kenbe koulè desen an.", accessoryHint: "Nan liv ki pentire yo, se sèlman linèt ak chapo pay la ki parèt pou kounye a.",
     privacy: "Nou pa janm mande foto, siyati oswa dat nesans. Yon non oswa yon ti non jwèt ase.",
     name: "Non oswa ti non jwèt", age: "Laj", appearance: "Aparans", skin: "Koulè po", hair: "Kwafi", hairColor: "Koulè cheve",
     outfit: "Rad", outfitColor: "Koulè rad la", accessory: "Akseswa", personality: "Karaktè", talents: "Talan (jiska 3)",

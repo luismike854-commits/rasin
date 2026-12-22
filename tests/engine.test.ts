@@ -19,8 +19,8 @@ const hero: HeroInput = {
 const selections = { missionId: "", powerId: "fly", objectId: "lantern", placeId: "bassin-bleu" };
 
 describe("catalogue initial", () => {
-  it("contient six aventures valides", () => {
-    expect(SEED_STORIES).toHaveLength(6);
+  it("contient huit aventures valides", () => {
+    expect(SEED_STORIES).toHaveLength(8);
     for (const s of SEED_STORIES) {
       const r = storySchema.safeParse(s);
       expect(r.success, `${s.slug}: ${JSON.stringify(r.error?.issues)}`).toBe(true);

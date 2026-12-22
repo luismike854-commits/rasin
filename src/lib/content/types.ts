@@ -13,6 +13,7 @@ export const SCENE_KEYS = [
   "blank-book", "future-city", "song-sky",
   "waterfall", "iron-market", "mountain-pines", "carnival", "island", "lake-flamingos",
   "dawn-home",
+  "kite-race", "whirlwind", "sea-storm", "reef", "shipwreck",
 ] as const;
 export type SceneKey = (typeof SCENE_KEYS)[number];
 
