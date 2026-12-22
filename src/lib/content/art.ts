@@ -1,5 +1,6 @@
 import type { HeroAppearance, SceneKey } from "./types";
 import { BOY_ACCESSORY_OFFSETS } from "./boy-offsets";
+import { fitHair } from "./options";
 
 /**
  * Illustrations peintes (phase 1 du cahier des charges des illustrations).
@@ -178,9 +179,12 @@ export function paintedHeroLayerSpecs(a: HeroAppearance, pose?: "move"): HeroLay
   if (a.figure !== "boy") return paintedHeroLayers(a).map((src) => ({ src }));
   const p = pose === "move" ? "move" : "stand";
   const body = `${a.outfit}-${nearestSkin(a.skin)}`;
-  const layers: HeroLayer[] = [{ src: `/art/heroes/boy/${p}/${body}${buildSuffix(a)}.webp` }];
+  const hair = fitHair({ figure: "boy", hair: a.hair });
+  const own = hair === "coils"; // ses boucles d'origine ; sinon corps sans boucles + tête coiffée
+  const [dx, dy] = BOY_ACCESSORY_OFFSETS[`${p}/${body}`] ?? [0, 0];
+  const layers: HeroLayer[] = [{ src: `/art/heroes/boy/${p}/${body}${buildSuffix(a)}${own ? "" : "-bald"}.webp` }];
+  if (!own) layers.push({ src: `/art/heroes/boy/${p}/head-${hair}-${nearestSkin(a.skin)}.webp`, dx, dy });
   if (a.accessory === "glasses" || a.accessory === "strawhat") {
-    const [dx, dy] = BOY_ACCESSORY_OFFSETS[`${p}/${body}`] ?? [0, 0];
     layers.push({ src: `/art/heroes/boy/${p}/${a.accessory}.webp`, dx, dy });
   }
   return layers;
@@ -191,11 +195,12 @@ export const EAR_OVER_HAIR = new Set<HeroAppearance["hair"]>(["puffs", "braids",
 
 export function paintedHeroLayers(a: HeroAppearance, pose?: "move"): string[] {
   if (a.figure === "boy") return paintedHeroLayerSpecs(a, pose).map((l) => l.src);
-  const layers = [`/art/heroes/body/${a.outfit}-${nearestSkin(a.skin)}${buildSuffix(a)}.webp`, `/art/heroes/hair/${a.hair}.webp`];
-  if (EAR_OVER_HAIR.has(a.hair)) layers.push(`/art/heroes/ear/${nearestSkin(a.skin)}.webp`);
+  const hair = fitHair({ hair: a.hair });
+  const layers = [`/art/heroes/body/${a.outfit}-${nearestSkin(a.skin)}${buildSuffix(a)}.webp`, `/art/heroes/hair/${hair}.webp`];
+  if (EAR_OVER_HAIR.has(hair)) layers.push(`/art/heroes/ear/${nearestSkin(a.skin)}.webp`);
   if (a.accessory === "glasses") layers.push("/art/heroes/accessory/glasses.webp");
-  if (a.accessory === "strawhat" && a.hair !== "headwrap") {
-    layers.push(`/art/heroes/accessory/${a.hair === "afro" || a.hair === "puffs" ? "strawhat-high" : "strawhat"}.webp`);
+  if (a.accessory === "strawhat" && hair !== "headwrap") {
+    layers.push(`/art/heroes/accessory/${hair === "afro" || hair === "puffs" ? "strawhat-high" : "strawhat"}.webp`);
   }
   return layers;
 }

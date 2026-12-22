@@ -1,7 +1,7 @@
 import type { HeroAppearance } from "@/lib/content/types";
 import { PAINTED_HERO_TOP, paintedFace, paintedHeroLayerSpecs, paintedHeroSize } from "@/lib/content/art";
 import { DRAWN_FACE, MakeupLayer } from "./Makeup";
-import { canWearMakeup } from "@/lib/content/options";
+import { canWearMakeup, drawnHair } from "@/lib/content/options";
 
 /**
  * Héros illustré (vectoriel), dessiné uniquement à partir de la fiche de référence :
@@ -164,6 +164,7 @@ function Outfit({ a }: { a: HeroAppearance }) {
 }
 
 export function HeroFigure({ a, x = 0, y = 0, scale = 1, flip = false }: { a: HeroAppearance; x?: number; y?: number; scale?: number; flip?: boolean }) {
+  a = { ...a, hair: drawnHair(a.hair) }; // les coiffures du garçon peint prennent la plus proche
   const skin = a.skin;
   const skinDark = shade(skin, -28);
   const longDress = a.outfit === "karabela" || a.outfit === "dress";
@@ -268,7 +269,7 @@ function PaintedLayers({ a, pose }: { a: HeroAppearance; pose?: "move" }) {
 /** Gros plan sur le visage du héros peint (vignettes du maquillage). */
 export function HeroFace({ a, size = 96, className }: { a: HeroAppearance; size?: number; className?: string }) {
   const { face, dx, dy } = paintedFace(a);
-  const w = a.figure === "boy" ? 160 : 215;
+  const w = a.figure === "boy" ? 180 : 215;
   const x = face.near.x + dx - w * 0.42, y = face.near.y + dy - w * 0.7;
   return (
     <svg viewBox={`${x} ${y} ${w} ${w}`} width={size} height={size} className={className} aria-hidden="true">

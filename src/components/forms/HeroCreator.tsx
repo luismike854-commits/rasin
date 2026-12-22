@@ -9,7 +9,7 @@ import { HeroAvatar, HeroFace } from "@/components/art/HeroFigure";
 import { PAINTED_ACCESSORIES } from "@/lib/content/art";
 import { CompanionAvatar } from "@/components/art/CompanionFigure";
 import {
-  ACCESSORIES, BUILDS, COMPANIONS, MAKEUPS, canWearMakeup, HAIR_COLORS, HAIR_STYLES, OUTFIT_COLORS, OUTFITS, PERSONALITIES, SKIN_TONES, TALENTS,
+  ACCESSORIES, BUILDS, COMPANIONS, MAKEUPS, canWearMakeup, hairStylesFor, HAIR_COLORS, OUTFIT_COLORS, OUTFITS, PERSONALITIES, SKIN_TONES, TALENTS,
 } from "@/lib/content/options";
 import type { HeroInput } from "@/lib/content/types";
 import { buildReferenceSheet } from "@/lib/engine/hero";
@@ -132,13 +132,13 @@ export function HeroCreator({ t, locale, initial, heroId, childrenProfiles }: {
               </div></div>
             <div><span className="label text-creme/80">{t.hero.hair}</span>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                {HAIR_STYLES.map((h) => (
+                {hairStylesFor(a).map((h) => (
                   <button key={h.id} type="button" className="choice-tile p-2" data-active={a.hair === h.id} onClick={() => setA({ hair: h.id })}>
-                    {a.figure === "boy" ? <HeroAvatar a={{ ...a, hair: h.id, accessory: "none" }} size={70} drawn /> : <HeroFace a={{ ...a, hair: h.id }} size={84} className="mx-auto rounded-full bg-nuit/40" />}<span className="text-xs">{tr(h.label, locale)}</span>
+                    <HeroFace a={{ ...a, hair: h.id }} size={84} className="mx-auto rounded-full bg-nuit/40" /><span className="text-xs">{tr(h.label, locale)}</span>
                   </button>
                 ))}
               </div>
-              {a.figure === "boy" && <p className="mt-1 text-xs text-creme/60">{t.hero.boyHairHint}</p>}</div>
+              </div>
             <div><span className="label text-creme/80">{t.hero.hairColor}</span><Swatches colors={HAIR_COLORS} value={a.hairColor} onChange={(hairColor) => setA({ hairColor })} label={t.hero.hairColor} /></div>
             <div><span className="label text-creme/80">{t.hero.outfit}</span>
               <div className="grid grid-cols-3 gap-2">
