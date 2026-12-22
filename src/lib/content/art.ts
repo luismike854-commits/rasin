@@ -151,6 +151,11 @@ export function paintedHeroSize(a: HeroAppearance) {
   return a.figure === "boy" ? PAINTED_BOY_SIZE : PAINTED_HERO_SIZE;
 }
 
+/** Suffixe des images de corps selon la corpulence (moyenne : image d'origine). */
+function buildSuffix(a: HeroAppearance) {
+  return a.build === "slim" || a.build === "round" ? `-${a.build}` : "";
+}
+
 /** Calque peint, avec un décalage éventuel (pixels du cadre) pour les accessoires du garçon. */
 export type HeroLayer = { src: string; dx?: number; dy?: number };
 
@@ -173,7 +178,7 @@ export function paintedHeroLayerSpecs(a: HeroAppearance, pose?: "move"): HeroLay
   if (a.figure !== "boy") return paintedHeroLayers(a).map((src) => ({ src }));
   const p = pose === "move" ? "move" : "stand";
   const body = `${a.outfit}-${nearestSkin(a.skin)}`;
-  const layers: HeroLayer[] = [{ src: `/art/heroes/boy/${p}/${body}.webp` }];
+  const layers: HeroLayer[] = [{ src: `/art/heroes/boy/${p}/${body}${buildSuffix(a)}.webp` }];
   if (a.accessory === "glasses" || a.accessory === "strawhat") {
     const [dx, dy] = BOY_ACCESSORY_OFFSETS[`${p}/${body}`] ?? [0, 0];
     layers.push({ src: `/art/heroes/boy/${p}/${a.accessory}.webp`, dx, dy });
@@ -186,7 +191,7 @@ export const EAR_OVER_HAIR = new Set<HeroAppearance["hair"]>(["puffs", "braids",
 
 export function paintedHeroLayers(a: HeroAppearance, pose?: "move"): string[] {
   if (a.figure === "boy") return paintedHeroLayerSpecs(a, pose).map((l) => l.src);
-  const layers = [`/art/heroes/body/${a.outfit}-${nearestSkin(a.skin)}.webp`, `/art/heroes/hair/${a.hair}.webp`];
+  const layers = [`/art/heroes/body/${a.outfit}-${nearestSkin(a.skin)}${buildSuffix(a)}.webp`, `/art/heroes/hair/${a.hair}.webp`];
   if (EAR_OVER_HAIR.has(a.hair)) layers.push(`/art/heroes/ear/${nearestSkin(a.skin)}.webp`);
   if (a.accessory === "glasses") layers.push("/art/heroes/accessory/glasses.webp");
   if (a.accessory === "strawhat" && a.hair !== "headwrap") {

@@ -100,6 +100,8 @@ export type HeroAppearance = {
   figure?: "boy";
   /** Maquillage de jeu (joues roses, paillettes, étoiles ou fleur de Kanaval). */
   makeup?: "none" | "blush" | "glitter" | "stars" | "flower";
+  /** Corpulence (par défaut : moyenne). */
+  build?: "slim" | "medium" | "round";
 };
 
 export type HeroInput = {

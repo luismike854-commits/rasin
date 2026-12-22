@@ -9,7 +9,7 @@ import { HeroAvatar, HeroFace } from "@/components/art/HeroFigure";
 import { PAINTED_ACCESSORIES } from "@/lib/content/art";
 import { CompanionAvatar } from "@/components/art/CompanionFigure";
 import {
-  ACCESSORIES, COMPANIONS, MAKEUPS, HAIR_COLORS, HAIR_STYLES, OUTFIT_COLORS, OUTFITS, PERSONALITIES, SKIN_TONES, TALENTS,
+  ACCESSORIES, BUILDS, COMPANIONS, MAKEUPS, canWearMakeup, HAIR_COLORS, HAIR_STYLES, OUTFIT_COLORS, OUTFITS, PERSONALITIES, SKIN_TONES, TALENTS,
 } from "@/lib/content/options";
 import type { HeroInput } from "@/lib/content/types";
 import { buildReferenceSheet } from "@/lib/engine/hero";
@@ -115,13 +115,21 @@ export function HeroCreator({ t, locale, initial, heroId, childrenProfiles }: {
                 {([["boy", SAMPLE_BOY, t.hero.lookBoy], ["girl", SAMPLE_GIRL, t.hero.lookGirl]] as const).map(([id, sample, label]) => (
                   <button key={id} type="button" className="choice-tile p-2" data-start-look={id}
                     data-active={(a.figure ?? null) === (sample.appearance.figure ?? null)}
-                    onClick={() => setA({ hair: sample.appearance.hair, outfit: sample.appearance.outfit, accessory: "none", figure: sample.appearance.figure })}>
+                    onClick={() => setA({ hair: sample.appearance.hair, outfit: sample.appearance.outfit, accessory: "none", figure: sample.appearance.figure, makeup: canWearMakeup(sample.appearance) ? a.makeup : "none" })}>
                     <HeroAvatar a={{ ...a, hair: sample.appearance.hair, outfit: sample.appearance.outfit, accessory: "none", figure: sample.appearance.figure }} size={70} /><span className="text-xs">{label}</span>
                   </button>
                 ))}
               </div>
               <p className="mt-1 text-xs text-creme/60">{t.hero.startLookHint}</p></div>
             <div><span className="label text-creme/80">{t.hero.skin}</span><Swatches colors={SKIN_TONES} value={a.skin} onChange={(skin) => setA({ skin })} label={t.hero.skin} /></div>
+            <div><span className="label text-creme/80">{t.hero.build}</span>
+              <div className="grid grid-cols-3 gap-2">
+                {BUILDS.map((b) => (
+                  <button key={b.id} type="button" className="choice-tile p-2" data-build={b.id} data-active={(a.build ?? "medium") === b.id} onClick={() => setA({ build: b.id })}>
+                    <HeroAvatar a={{ ...a, build: b.id, accessory: "none" }} size={70} /><span className="text-xs">{tr(b.label, locale)}</span>
+                  </button>
+                ))}
+              </div></div>
             <div><span className="label text-creme/80">{t.hero.hair}</span>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {HAIR_STYLES.map((h) => (
@@ -147,7 +155,7 @@ export function HeroCreator({ t, locale, initial, heroId, childrenProfiles }: {
                 {ACCESSORIES.map((x) => <button key={x.id} type="button" className="choice-tile px-3 py-2 text-sm" data-active={a.accessory === x.id} onClick={() => setA({ accessory: x.id })}>{tr(x.label, locale)}</button>)}
               </div>
               {!PAINTED_ACCESSORIES.includes(a.accessory) && a.accessory !== "none" && <p className="mt-1 text-xs text-creme/60">{t.hero.accessoryHint}</p>}</div>
-            <div><span className="label text-creme/80">{t.hero.makeup}</span>
+            {canWearMakeup(a) && <div><span className="label text-creme/80">{t.hero.makeup}</span>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                 {MAKEUPS.map((m) => (
                   <button key={m.id} type="button" className="choice-tile overflow-hidden p-2" data-makeup={m.id} data-active={(a.makeup ?? "none") === m.id} onClick={() => setA({ makeup: m.id })}>
@@ -156,7 +164,7 @@ export function HeroCreator({ t, locale, initial, heroId, childrenProfiles }: {
                   </button>
                 ))}
               </div>
-              <p className="mt-1 text-xs text-creme/60">{t.hero.makeupHint}</p></div>
+              <p className="mt-1 text-xs text-creme/60">{t.hero.makeupHint}</p></div>}
           </div>
         )}
 

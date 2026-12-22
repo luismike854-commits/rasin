@@ -119,6 +119,14 @@ describe("héros", () => {
     expect(heroInputSchema.safeParse({ ...hero, appearance: { ...hero.appearance, makeup: "lipstick" } }).success).toBe(false);
     expect(buildReferenceSheet(painted).promptEn).toContain("carnival stars");
     expect(buildReferenceSheet(hero).promptEn).not.toContain("face paint");
+    // le maquillage est réservé aux filles : retiré pour le garçon peint
+    const boy = heroInputSchema.parse({ ...hero, appearance: { ...hero.appearance, figure: "boy", makeup: "stars" } });
+    expect(boy.appearance.makeup).toBeUndefined();
+    expect(buildReferenceSheet({ ...hero, appearance: { ...hero.appearance, figure: "boy" as const, makeup: "stars" as const } }).promptEn).not.toContain("face paint");
+    // corpulence : facultative, limitée aux trois choix, reprise dans la fiche visuelle
+    expect(heroInputSchema.safeParse({ ...hero, appearance: { ...hero.appearance, build: "round" } }).success).toBe(true);
+    expect(heroInputSchema.safeParse({ ...hero, appearance: { ...hero.appearance, build: "huge" } }).success).toBe(false);
+    expect(buildReferenceSheet({ ...hero, appearance: { ...hero.appearance, build: "slim" as const } }).promptEn).toContain("slim build");
     expect(heroInputSchema.safeParse({ ...hero, name: "0601020304" }).success).toBe(false);
   });
   it("produit une fiche de référence visuelle stable", () => {

@@ -37,6 +37,17 @@ export const ACCESSORIES: { id: HeroAppearance["accessory"]; label: LText }[] = 
   { id: "backpack", label: L("Sac d'aventure", "Adventure bag", "Sak avanti") },
 ];
 
+export const BUILDS: { id: NonNullable<HeroAppearance["build"]>; label: LText }[] = [
+  { id: "slim", label: L("Fine", "Slim", "Mens") },
+  { id: "medium", label: L("Moyenne", "Medium", "Mwayen") },
+  { id: "round", label: L("Ronde", "Round", "Won") },
+];
+
+/** Le maquillage de fête n'est proposé qu'aux filles (pas au garçon peint). */
+export function canWearMakeup(a: Pick<HeroAppearance, "figure">): boolean {
+  return a.figure !== "boy";
+}
+
 export const MAKEUPS: { id: NonNullable<HeroAppearance["makeup"]>; label: LText }[] = [
   { id: "none", label: L("Aucun", "None", "Okenn") },
   { id: "blush", label: L("Joues roses", "Rosy cheeks", "Machwè woz") },
