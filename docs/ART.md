@@ -47,6 +47,7 @@ La bibliothèque fournie contient des personnages complets : 6 carnations en sal
 2. Il efface tout ce qui dépasse le cou, puis greffe la tête rasée de la base. Sous le menton, seule la peau du cou est conservée, avec un fondu.
 3. Il recolore la peau dans chacune des 6 carnations. La teinte cible est mesurée sur les variantes peintes fournies ; la salopette utilise directement ces variantes.
 4. Il ramène tout dans le repère de la base. Les coiffures et les accessoires y sont réglés **une seule fois**, et ce réglage vaut pour toutes les tenues.
+5. Les coiffures, dessinées pour une tête vue de face, sont tournées de 14 à 16° pour suivre la tête de la base, qui est de trois quarts et levée. Elles sont ensuite effacées sur le visage (`FACE_ZONE`, limitée à la tête), pour ne jamais couvrir le front, les sourcils ni les yeux. Le chapeau de paille est incliné de la même façon. Pour ne refaire que les coiffures et les accessoires : ajoutez `--coiffures` à la commande.
 
 Les images produites partagent toutes le même cadre (420 × 801, pieds en bas). L'application superpose trois calques, du fond vers l'avant : le corps, la coiffure, puis l'accessoire. Voir `paintedHeroLayers()`. Les 252 combinaisons carnation × coiffure × tenue ont donc une version peinte.
 

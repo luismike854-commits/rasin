@@ -126,7 +126,7 @@ export function HeroCreator({ t, locale, initial, heroId, childrenProfiles }: {
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {HAIR_STYLES.map((h) => (
                   <button key={h.id} type="button" className="choice-tile p-2" data-active={a.hair === h.id} onClick={() => setA({ hair: h.id })}>
-                    <HeroAvatar a={{ ...a, hair: h.id, accessory: "none" }} size={70} drawn={a.figure === "boy"} /><span className="text-xs">{tr(h.label, locale)}</span>
+                    {a.figure === "boy" ? <HeroAvatar a={{ ...a, hair: h.id, accessory: "none" }} size={70} drawn /> : <HeroFace a={{ ...a, hair: h.id }} size={84} className="mx-auto rounded-full bg-nuit/40" />}<span className="text-xs">{tr(h.label, locale)}</span>
                   </button>
                 ))}
               </div>

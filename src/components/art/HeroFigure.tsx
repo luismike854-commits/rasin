@@ -265,8 +265,8 @@ function PaintedLayers({ a, pose }: { a: HeroAppearance; pose?: "move" }) {
 /** Gros plan sur le visage du héros peint (vignettes du maquillage). */
 export function HeroFace({ a, size = 96, className }: { a: HeroAppearance; size?: number; className?: string }) {
   const { face, dx, dy } = paintedFace(a);
-  const w = a.figure === "boy" ? 150 : 170;
-  const x = face.near.x + dx - w * 0.38, y = face.near.y + dy - w * 0.62;
+  const w = a.figure === "boy" ? 160 : 215;
+  const x = face.near.x + dx - w * 0.42, y = face.near.y + dy - w * 0.7;
   return (
     <svg viewBox={`${x} ${y} ${w} ${w}`} width={size} height={size} className={className} aria-hidden="true">
       <PaintedLayers a={{ ...a, accessory: "none" }} />
