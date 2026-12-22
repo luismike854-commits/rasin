@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getI18n } from "@/lib/i18n/server";
 import { tr } from "@/lib/i18n/locales";
 import { Scene } from "@/components/art/Scene";
-import { SAMPLE_HERO } from "@/components/ui/StoryCover";
+import { SAMPLE_BOY } from "@/lib/content/samples";
 import { StoryCard } from "@/components/ui/StoryCard";
 import { listCollections, listStories } from "@/lib/server/catalog";
 import { databaseConfigured } from "@/lib/server/db";
@@ -22,7 +22,7 @@ export default async function HomePage() {
     <>
       {/* Héros */}
       <section className="relative overflow-hidden">
-        <Scene scene="taptap-sky" hero={SAMPLE_HERO} companion="zanzi" className="absolute inset-0 h-full w-full opacity-70" />
+        <Scene scene="taptap-sky" hero={SAMPLE_BOY.appearance} companion="zanzi" className="absolute inset-0 h-full w-full opacity-70" />
         <div className="absolute inset-0 bg-gradient-to-r from-nuit via-nuit/85 to-nuit/10" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-nuit to-transparent" />
         <div className="container-r relative grid min-h-[78vh] items-center py-20">

@@ -1,6 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { SAMPLE_BOY, SAMPLE_GIRL } from "@/lib/content/samples";
+
+/** Le garçon peint porte un short et un gilet à la place de la robe à volants. */
+const BOY_DRESS_LABEL = L("Short et gilet", "Shorts and vest", "Bout pantalon ak jile");
 import { HeroAvatar } from "@/components/art/HeroFigure";
 import { PAINTED_ACCESSORIES } from "@/lib/content/art";
 import { CompanionAvatar } from "@/components/art/CompanionFigure";
@@ -9,7 +13,7 @@ import {
 } from "@/lib/content/options";
 import type { HeroInput } from "@/lib/content/types";
 import { buildReferenceSheet } from "@/lib/engine/hero";
-import { tr, type Locale } from "@/lib/i18n/locales";
+import { L, tr, type Locale } from "@/lib/i18n/locales";
 import type { Dict } from "@/lib/i18n/dictionaries/fr";
 
 export const DEFAULT_HERO: HeroInput = {
@@ -106,21 +110,33 @@ export function HeroCreator({ t, locale, initial, heroId, childrenProfiles }: {
                 </select></label>
             </div>
             <p className="text-xs text-creme/60">🔒 {t.hero.privacy}</p>
+            <div><span className="label text-creme/80">{t.hero.startLook}</span>
+              <div className="grid grid-cols-2 gap-2 sm:max-w-sm">
+                {([["boy", SAMPLE_BOY, t.hero.lookBoy], ["girl", SAMPLE_GIRL, t.hero.lookGirl]] as const).map(([id, sample, label]) => (
+                  <button key={id} type="button" className="choice-tile p-2" data-start-look={id}
+                    data-active={(a.figure ?? null) === (sample.appearance.figure ?? null)}
+                    onClick={() => setA({ hair: sample.appearance.hair, outfit: sample.appearance.outfit, accessory: "none", figure: sample.appearance.figure })}>
+                    <HeroAvatar a={{ ...a, hair: sample.appearance.hair, outfit: sample.appearance.outfit, accessory: "none", figure: sample.appearance.figure }} size={70} /><span className="text-xs">{label}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1 text-xs text-creme/60">{t.hero.startLookHint}</p></div>
             <div><span className="label text-creme/80">{t.hero.skin}</span><Swatches colors={SKIN_TONES} value={a.skin} onChange={(skin) => setA({ skin })} label={t.hero.skin} /></div>
             <div><span className="label text-creme/80">{t.hero.hair}</span>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {HAIR_STYLES.map((h) => (
                   <button key={h.id} type="button" className="choice-tile p-2" data-active={a.hair === h.id} onClick={() => setA({ hair: h.id })}>
-                    <HeroAvatar a={{ ...a, hair: h.id, accessory: "none" }} size={70} /><span className="text-xs">{tr(h.label, locale)}</span>
+                    <HeroAvatar a={{ ...a, hair: h.id, accessory: "none" }} size={70} drawn={a.figure === "boy"} /><span className="text-xs">{tr(h.label, locale)}</span>
                   </button>
                 ))}
-              </div></div>
+              </div>
+              {a.figure === "boy" && <p className="mt-1 text-xs text-creme/60">{t.hero.boyHairHint}</p>}</div>
             <div><span className="label text-creme/80">{t.hero.hairColor}</span><Swatches colors={HAIR_COLORS} value={a.hairColor} onChange={(hairColor) => setA({ hairColor })} label={t.hero.hairColor} /></div>
             <div><span className="label text-creme/80">{t.hero.outfit}</span>
               <div className="grid grid-cols-3 gap-2">
                 {OUTFITS.map((o) => (
                   <button key={o.id} type="button" className="choice-tile p-2" data-active={a.outfit === o.id} onClick={() => setA({ outfit: o.id })}>
-                    <HeroAvatar a={{ ...a, outfit: o.id }} size={70} /><span className="text-xs">{tr(o.label, locale)}</span>
+                    <HeroAvatar a={{ ...a, outfit: o.id }} size={70} /><span className="text-xs">{tr(a.figure === "boy" && o.id === "dress" ? BOY_DRESS_LABEL : o.label, locale)}</span>
                   </button>
                 ))}
               </div></div>

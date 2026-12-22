@@ -20,6 +20,7 @@ export const heroInputSchema = z.object({
     outfit: z.enum(OUTFITS.map((o) => o.id) as [HeroAppearance["outfit"], ...HeroAppearance["outfit"][]]),
     outfitColor: hex,
     accessory: z.enum(ACCESSORIES.map((a) => a.id) as [HeroAppearance["accessory"], ...HeroAppearance["accessory"][]]),
+    figure: z.enum(["boy"]).optional(),
   }),
   personality: z.enum(PERSONALITIES.map((p) => p.id) as [string, ...string[]]),
   talents: z.array(z.enum(TALENTS.map((t) => t.id) as [string, ...string[]])).min(1).max(3),
@@ -46,10 +47,10 @@ export function heroVisualPrompt(input: Pick<HeroInput, "age" | "appearance" | "
   const a = input.appearance;
   const companion = COMPANIONS.find((c) => c.id === input.companion);
   const parts = [
-    `The hero: a ${input.age}-year-old Afro-Caribbean Haitian child`,
+    `The hero: a ${input.age}-year-old Afro-Caribbean Haitian ${a.figure === "boy" ? "boy" : "child"}`,
     `skin tone ${a.skin}`,
-    `${HAIR_EN[a.hair]} (hair color ${a.hairColor})`,
-    `wearing ${OUTFIT_EN[a.outfit]} in ${a.outfitColor}`,
+    a.figure === "boy" ? "short dark curly hair" : `${HAIR_EN[a.hair]} (hair color ${a.hairColor})`,
+    `wearing ${a.figure === "boy" && a.outfit === "dress" ? "shorts and an embroidered vest" : OUTFIT_EN[a.outfit]} in ${a.outfitColor}`,
     ACC_EN[a.accessory] && `with ${ACC_EN[a.accessory]}`,
     companion && `always accompanied by ${companion.name}, ${companion.kind.en}`,
   ].filter(Boolean);

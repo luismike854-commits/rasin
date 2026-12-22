@@ -7,7 +7,7 @@
 - **Vrai / inventé** : chaque livre a une `fictionNote` (« ce qui est inventé ») et la section « Derrière la magie » (« ce qui est vrai », avec sources). L'IA n'écrit jamais ces fiches.
 
 ## Base documentaire
-`src/lib/content/culture.ts` : 20 fiches (tap-tap, Citadelle Laferrière, Indépendance de 1804, manguier, lakou, krik-krak, proverbes, fer découpé de Noailles, Gingerbread, cerfs-volants, konpa, « Dodo titit », kreyòl, Centre d'Art, Bassin Bleu, Marché en Fer, massif de la Selle, masques de Jacmel, Île-à-Vache, Étang Saumâtre), en 3 langues, avec sources.
+`src/lib/content/culture.ts` : 21 fiches (tap-tap, Citadelle Laferrière, Indépendance de 1804, manguier, lakou, krik-krak, proverbes, fer découpé de Noailles, Gingerbread, cerfs-volants, konpa, « Dodo titit », kreyòl, Centre d'Art, Bassin Bleu, Marché en Fer, massif de la Selle, masques de Jacmel, Île-à-Vache, Étang Saumâtre, tortues de mer), en 3 langues, avec sources.
 
 Toutes sont importées au statut **« à vérifier »**, affiché aux lecteurs (« Fiche en cours de vérification éditoriale »). Processus :
 1. Un·e spécialiste (historien·ne, enseignant·e, institution culturelle) relit le texte et les sources.

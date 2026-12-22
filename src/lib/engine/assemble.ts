@@ -84,6 +84,7 @@ export function assembleBook(params: {
       scene: node.isPlacePage ? place.scene : node.scene,
       text: fill(tr(node.isPlacePage ? place.text : node.text, locale), vars),
     };
+    if (node.pose && !node.isPlacePage) base.pose = node.pose;
     if (node.next) base.next = skipTo(node.next, byId, length);
     if (node.choice) {
       base.choice = {

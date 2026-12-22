@@ -1,5 +1,5 @@
 import type { HeroAppearance } from "@/lib/content/types";
-import { PAINTED_HERO_SIZE, PAINTED_HERO_TOP, paintedHeroLayers } from "@/lib/content/art";
+import { PAINTED_HERO_TOP, paintedHeroLayerSpecs, paintedHeroSize } from "@/lib/content/art";
 
 /**
  * Héros illustré (vectoriel), dessiné uniquement à partir de la fiche de référence :
@@ -232,13 +232,13 @@ export function HeroFigure({ a, x = 0, y = 0, scale = 1, flip = false }: { a: He
  * Héros peint en SVG : calques superposés (corps, coiffure, accessoire) dans le cadre commun,
  * posé pieds en bas au centre de (x, y, height) ; `height` est la hauteur de la silhouette.
  */
-export function PaintedHeroFigure({ a, cx, bottom, height }: { a: HeroAppearance; cx: number; bottom: number; height: number }) {
-  const { width: W, height: H } = PAINTED_HERO_SIZE;
+export function PaintedHeroFigure({ a, cx, bottom, height, pose }: { a: HeroAppearance; cx: number; bottom: number; height: number; pose?: "move" }) {
+  const { width: W, height: H } = paintedHeroSize(a);
   const k = height / (H - PAINTED_HERO_TOP);
   const w = W * k, h = H * k;
   return (
     <g>
-      {paintedHeroLayers(a).map((src) => <image key={src} href={src} x={cx - w / 2} y={bottom - h} width={w} height={h} />)}
+      {paintedHeroLayerSpecs(a, pose).map((l) => <image key={l.src} href={l.src} x={cx - w / 2 + (l.dx ?? 0) * k} y={bottom - h + (l.dy ?? 0) * k} width={w} height={h} />)}
     </g>
   );
 }
@@ -249,10 +249,11 @@ export function HeroAvatar({ a, size = 160, className, drawn = false }: { a: Her
   if (!drawn) {
     return (
       <span className={`relative inline-block ${className ?? ""}`} style={{ width: size, height }} aria-hidden="true">
-        {paintedHeroLayers(a).map((src) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={src} src={src} alt="" className="absolute inset-0 h-full w-full object-contain object-bottom" />
-        ))}
+        <svg viewBox={`0 0 ${paintedHeroSize(a).width} ${paintedHeroSize(a).height}`} preserveAspectRatio="xMidYMax meet" className="absolute inset-0 h-full w-full">
+          {paintedHeroLayerSpecs(a).map((l) => (
+            <image key={l.src} href={l.src} x={l.dx ?? 0} y={l.dy ?? 0} width={paintedHeroSize(a).width} height={paintedHeroSize(a).height} />
+          ))}
+        </svg>
       </span>
     );
   }

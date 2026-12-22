@@ -1,6 +1,6 @@
 # Écrire et importer une aventure
 
-Le catalogue est stocké en base (`stories.content`, JSON) ; les 6 aventures initiales sont dans `src/lib/content/stories/*.ts` et importées par `npm run db:seed`. Une nouvelle aventure peut être ajoutée **sans redéployer** : Administration → Catalogue → « Importer une aventure (JSON) ». Elle est importée **non publiée**, pour relecture, puis publiée d'un clic.
+Le catalogue est stocké en base (`stories.content`, JSON) ; les 8 aventures initiales sont dans `src/lib/content/stories/*.ts` et importées par `npm run db:seed`. Une nouvelle aventure peut être ajoutée **sans redéployer** : Administration → Catalogue → « Importer une aventure (JSON) ». Elle est importée **non publiée**, pour relecture, puis publiée d'un clic.
 
 ## Structure (`StoryDefinition`, voir `src/lib/content/types.ts`)
 

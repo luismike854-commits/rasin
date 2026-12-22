@@ -17,7 +17,7 @@ Interface et histoires en **kreyòl ayisyen, français et anglais**.
 | Bibliothèque, espace parental (verrou PIN, profils enfants, demandes d'achat, export/suppression des données) | ✅ |
 | Crédits (première histoire offerte, grand livre), abonnements configurables depuis l'admin | ✅ |
 | Administration : stats, intégrations, formules et packs, catalogue (publication, import JSON validé), base culturelle, signalements, familles | ✅ |
-| 6 aventures complètes × 3 langues × 3 longueurs × 4 fins + 6 lieux réels + 20 fiches culturelles sourcées | ✅ |
+| 8 aventures complètes × 3 langues × 3 longueurs × 4 fins + 6 lieux réels + 21 fiches culturelles sourcées | ✅ |
 
 ## Ce qui nécessite une clé ou une validation avant la production
 

@@ -21,6 +21,7 @@ export const storyNodeSchema = z.object({
   ending: z.boolean().optional(),
   echoes: z.record(z.string(), ltext).optional(),
   isPlacePage: z.boolean().optional(),
+  pose: z.enum(["move"]).optional(),
 });
 
 export const storySchema = z

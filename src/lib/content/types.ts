@@ -13,6 +13,7 @@ export const SCENE_KEYS = [
   "blank-book", "future-city", "song-sky",
   "waterfall", "iron-market", "mountain-pines", "carnival", "island", "lake-flamingos",
   "dawn-home",
+  "kite-race", "whirlwind", "sea-storm", "reef", "shipwreck",
 ] as const;
 export type SceneKey = (typeof SCENE_KEYS)[number];
 
@@ -37,6 +38,8 @@ export type StoryNode = {
   echoes?: Record<string, LText>;
   /** Page spéciale : le lieu choisi par l'enfant est inséré ici. */
   isPlacePage?: boolean;
+  /** Pose du héros peint sur cette page (par défaut : debout). */
+  pose?: "move";
 };
 
 export type StoryDefinition = {
@@ -93,6 +96,8 @@ export type HeroAppearance = {
   outfit: "karabela" | "overalls" | "tunic" | "explorer" | "dress" | "shirt";
   outfitColor: string;
   accessory: "none" | "glasses" | "strawhat" | "headband" | "scarf" | "backpack";
+  /** Personnage peint : « boy » = le garçon (ses boucles, deux poses) ; absent = personnage à coiffures interchangeables. */
+  figure?: "boy";
 };
 
 export type HeroInput = {
@@ -127,6 +132,7 @@ export type ResolvedChoice = { key: string; prompt: string; options: { id: strin
 export type ResolvedPage = {
   id: string;
   scene: SceneKey;
+  pose?: "move";
   text: string;
   next?: string;
   choice?: ResolvedChoice;

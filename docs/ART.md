@@ -22,7 +22,7 @@ RÈVORA dispose de deux styles d'illustration :
 | 6 objets magiques | `public/art/objects/` | Atelier de création |
 | Héros (6 tenues × 6 carnations, 7 coiffures, 2 accessoires) | `public/art/heroes/` | Décors peints, créateur de héros, bibliothèque |
 
-Les six aventures du catalogue ont leur couverture et tous leurs décors en peinture. Deux décors sont propres à une aventure (`STORY_PAINTED_SCENES` dans `src/lib/content/art.ts`) : « La ville qui chante » (`singing-city`, page `song-sky` du *Livre que personne n'a encore écrit*) et « L'arbre de vie en métal » (`iron-tree-mountain`, page `mountain-pines` des *Oiseaux de fer*, arbre imaginaire inspiré du fer découpé, sans reproduire d'œuvre existante). Ces deux images ont été livrées en 1586 × 992 : une version plus grande (2400 × 1500) serait plus nette sur grand écran.
+Les six premières aventures du catalogue ont leur couverture et tous leurs décors en peinture. Deux décors sont propres à une aventure (`STORY_PAINTED_SCENES` dans `src/lib/content/art.ts`) : « La ville qui chante » (`singing-city`, page `song-sky` du *Livre que personne n'a encore écrit*) et « L'arbre de vie en métal » (`iron-tree-mountain`, page `mountain-pines` des *Oiseaux de fer*, arbre imaginaire inspiré du fer découpé, sans reproduire d'œuvre existante). Ces deux images ont été livrées en 1586 × 992 : une version plus grande (2400 × 1500) serait plus nette sur grand écran.
 
 Les zones de placement livrées avec les décors sont marquées « provisoires ». Elles ont été vérifiées avec un héros peint ; seule la veillée au lakou a été ajustée, pour que l'enfant ne chevauche pas la famille assise.
 
@@ -51,7 +51,7 @@ La bibliothèque fournie contient des personnages complets : 6 carnations en sal
 Les images produites partagent toutes le même cadre (420 × 801, pieds en bas). L'application superpose trois calques, du fond vers l'avant : le corps, la coiffure, puis l'accessoire. Voir `paintedHeroLayers()`. Les 252 combinaisons carnation × coiffure × tenue ont donc une version peinte.
 
 Limites actuelles :
-- Une seule pose (debout). La pose « en mouvement » existe dans la bibliothèque mais n'est pas encore assemblée.
+- Une seule pose (debout). Le garçon peint, lui, a aussi la pose en mouvement (voir plus bas).
 - La couleur des cheveux et celle de la tenue ne s'appliquent qu'au style dessiné : les livres peints gardent les couleurs de l'illustration. Le créateur l'indique.
 - Seuls les lunettes et le chapeau de paille existent en peinture. Le bandeau tombe sur le visage quel que soit le placement, et l'écharpe et le sac ne sont pas encore réglés : ces accessoires n'apparaissent que dans le style dessiné.
 - Un fin raccord peut rester visible au cou à très fort agrandissement.
@@ -65,8 +65,47 @@ python3 -I scripts/art/build_heroes.py <dossier revora-heros> public/art/heroes
 
 `<dossier revora-heros>` est le dossier obtenu en extrayant ensemble les trois archives « REVORA_Heros_0x ». Il n'est pas versionné dans le dépôt.
 
+## Le garçon peint
+
+Une seconde bibliothèque, « revora-garcon », fournit un personnage masculin dédié. Il est disponible dans deux poses : **debout** et **en mouvement**. On y trouve 6 carnations en salopette et 6 tenues dans une seule carnation. Le garçon garde ses propres boucles : il n'y a pas de greffe de tête.
+
+Dans le créateur, la tuile « Un garçon » choisit ce personnage. La donnée correspondante est `appearance.figure = "boy"`. Le script `scripts/art/build_boy.py` prépare les images :
+
+1. Il ramène chaque figure dans un cadre commun de 600 × 801 : même hauteur, pieds en bas, tête centrée.
+2. Il recolore la peau des 5 autres tenues vers chacune des 6 carnations. La teinte cible est la médiane du visage des variantes de carnation de la même pose.
+3. Il pose les lunettes et le chapeau de paille une fois par pose. Pour chaque figure, il mesure ensuite le petit décalage du visage par corrélation. Ces décalages sont dans `src/lib/content/boy-offsets.ts`.
+
+Une page d'histoire peut demander la pose en mouvement avec `pose: "move"`. Les pages d'action des deux nouvelles aventures le font. Dans la bibliothèque du garçon, le short et le gilet remplacent la robe à volants : le créateur l'affiche sous ce nom.
+
+Limites :
+- La coiffure choisie et les couleurs de cheveux et de tenue ne s'appliquent qu'au style dessiné. Le créateur l'indique.
+- Le bandeau, l'écharpe et le sac restent réservés au style dessiné.
+- Les expressions fournies (joyeux, émerveillé, concentré) ne sont pas encore utilisées.
+
+```bash
+python3 -I scripts/art/build_boy.py <dossier revora-garcon> public/art/heroes/boy
+# ajustement des seuls accessoires :
+python3 -I scripts/art/build_boy.py <dossier revora-garcon> public/art/heroes/boy --accessoires
+```
+
+Le script écrit `offsets.json`, qu'il faut recopier dans `boy-offsets.ts`. `<dossier revora-garcon>` est obtenu en extrayant ensemble les quatre archives « REVORA_Garcon_0x ».
+
 ## Ajouter des illustrations
 
 - **Décor** : exporter en WebP 8:5 (2400 × 1500 suffit), le déposer dans `public/art/decors/`, puis ajouter une entrée dans `PAINTED_SCENES`. Cette entrée précise l'ambiance (`night` ou `day`) et les zones normalisées (0 à 1) du héros et du compagnon. Utiliser `onlyStories` ou `exceptStories` si le décor ne convient qu'à certaines aventures.
 - **Couverture** : WebP 4:5, sans titre (l'application l'ajoute), à référencer dans `PAINTED_COVERS`.
 - **Héros** : de nouvelles tenues ou coiffures se règlent dans le script (`OUTFITS`, `HAIR_POS`). Le test `tests/art.test.ts` vérifie que chaque combinaison du créateur a bien ses images.
+
+## Décors à peindre pour les aventures d'action
+
+*La Grande Course des cerfs-volants* (Tè) et *Les Gardiens du récif* (Lanmè) réutilisent des décors peints existants
+(`mountain-pines`, `waterfall`, `island`) et cinq scènes encore dessinées. Pour chacune : paysage 16:10, au moins
+2400 × 1500, aucun personnage (le héros et le compagnon sont ajoutés par l'application), sol dégagé au centre, aucun texte.
+
+| Scène | Aventure | À peindre |
+|---|---|---|
+| `kite-race` | Cerfs-volants | Grande crête verte du massif de la Selle un matin de Pâques, ciel bleu rempli de dizaines de cerfs-volants colorés (kap) faits de papier et de bambou, pins et vallées au loin. |
+| `whirlwind` | Cerfs-volants | Montagnes de pins au crépuscule, un grand tourbillon de poussière dorée, joueur et pas effrayant, qui emporte des cerfs-volants colorés. |
+| `sea-storm` | Récif | Mer des Caraïbes en pleine tempête, vagues hautes comme des maisons, éclair, une barque de pêcheur haïtienne en bois peinte en bleu et rouge, voile blanche. Spectaculaire mais pas terrifiant. |
+| `reef` | Récif | Récif de corail sous la mer, lumière turquoise qui descend de la surface, coraux, poissons de toutes les couleurs, une tortue de mer (tortue imbriquée), sable clair au centre. |
+| `shipwreck` | Récif | Vieux navire en bois englouti, couché sur le sable, couvert d'algues et de coquillages, lumière bleue sombre, poissons, sans squelettes ni trésor de pirate. |

@@ -1,4 +1,5 @@
 import type { HeroAppearance, SceneKey } from "./types";
+import { BOY_ACCESSORY_OFFSETS } from "./boy-offsets";
 
 /**
  * Illustrations peintes (phase 1 du cahier des charges des illustrations).
@@ -143,7 +144,30 @@ function nearestSkin(hex: string): string {
 export const PAINTED_ACCESSORIES: HeroAppearance["accessory"][] = ["glasses", "strawhat"];
 
 /** Calques du héros peint, du fond vers l'avant. */
-export function paintedHeroLayers(a: HeroAppearance): string[] {
+/** Le garçon peint : figures complètes (boucles comprises), cadre plus large pour la pose en mouvement. */
+export const PAINTED_BOY_SIZE = { width: 600, height: 801 };
+
+export function paintedHeroSize(a: HeroAppearance) {
+  return a.figure === "boy" ? PAINTED_BOY_SIZE : PAINTED_HERO_SIZE;
+}
+
+/** Calque peint, avec un décalage éventuel (pixels du cadre) pour les accessoires du garçon. */
+export type HeroLayer = { src: string; dx?: number; dy?: number };
+
+export function paintedHeroLayerSpecs(a: HeroAppearance, pose?: "move"): HeroLayer[] {
+  if (a.figure !== "boy") return paintedHeroLayers(a).map((src) => ({ src }));
+  const p = pose === "move" ? "move" : "stand";
+  const body = `${a.outfit}-${nearestSkin(a.skin)}`;
+  const layers: HeroLayer[] = [{ src: `/art/heroes/boy/${p}/${body}.webp` }];
+  if (a.accessory === "glasses" || a.accessory === "strawhat") {
+    const [dx, dy] = BOY_ACCESSORY_OFFSETS[`${p}/${body}`] ?? [0, 0];
+    layers.push({ src: `/art/heroes/boy/${p}/${a.accessory}.webp`, dx, dy });
+  }
+  return layers;
+}
+
+export function paintedHeroLayers(a: HeroAppearance, pose?: "move"): string[] {
+  if (a.figure === "boy") return paintedHeroLayerSpecs(a, pose).map((l) => l.src);
   const layers = [`/art/heroes/body/${a.outfit}-${nearestSkin(a.skin)}.webp`, `/art/heroes/hair/${a.hair}.webp`];
   if (a.accessory === "glasses") layers.push("/art/heroes/accessory/glasses.webp");
   if (a.accessory === "strawhat" && a.hair !== "headwrap") {
