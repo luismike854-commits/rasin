@@ -111,7 +111,7 @@ ha[590:, :, 3] *= neck_skin[590:]
 head = Image.fromarray(ha.astype(np.uint8), "RGBA")
 
 refs, report = {}, {"bodies": {}}
-for sk in ([] if ONLY_HAIR else SKINS):
+for sk in SKINS:
     car = load(f"variantes/carnations/debout/{sk}.png")
     refs[sk] = median_skin(car, skin_mask(car))
 
@@ -133,7 +133,7 @@ for sk in ([] if ONLY_HAIR else SKINS):
 def face_cut(img):
     """Efface la coiffure sur le visage seulement (zone FACE_ZONE ∩ tête de la base)."""
     m = Image.new("L", (1200, 1800), 0); ImageDraw.Draw(m).polygon(FACE_ZONE, fill=255)
-    skull = Image.fromarray(((np.array(base)[:, :, 3] > 128) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))
+    skull = Image.fromarray(((np.array(base)[:, :, 3] > 128) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(15))
     m = Image.fromarray(np.minimum(np.array(m), np.array(skull)))
     m = np.array(m.filter(ImageFilter.GaussianBlur(5))).astype(float) / 255
     a = np.array(img); a[:, :, 3] = (a[:, :, 3] * (1 - m)).astype(np.uint8)
@@ -141,6 +141,15 @@ def face_cut(img):
 
 for hid, f in HAIRS.items():
     finish(face_cut(place(load(f"coiffures/{f}.png"), HAIR_POS[f])), f"{OUT}/hair/{hid}.webp")
+# Oreille de la base, posée au-dessus des coiffures qui la recouvraient mal (voir EAR_OVER_HAIR
+# dans src/lib/content/art.ts) : même recoloration que la tête greffée, bord avant fondu dans la joue.
+EAR = [(527, 511), (541, 510), (554, 515), (561, 525), (563, 540), (566, 556), (560, 566),
+       (545, 569), (529, 564), (515, 551), (509, 536), (513, 521)]
+ear_m = Image.new("L", (1200, 1800), 0); ImageDraw.Draw(ear_m).polygon(EAR, fill=255)
+ear_m = np.array(ear_m.filter(ImageFilter.GaussianBlur(1.5))).astype(float) / 255
+for sk in SKINS:
+    e = np.array(recolor(head, base_m, base_src, refs[sk])); e[:, :, 3] = (e[:, :, 3] * ear_m).astype(np.uint8)
+    finish(Image.fromarray(e, "RGBA"), f"{OUT}/ear/{sk}.webp")
 for aid, (f, pos) in ACC_POS.items():
     finish(place(load(f"accessoires/{f}.png"), pos), f"{OUT}/accessory/{aid}.webp")
 print(json.dumps(report, indent=1))

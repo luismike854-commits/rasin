@@ -181,9 +181,13 @@ export function paintedHeroLayerSpecs(a: HeroAppearance, pose?: "move"): HeroLay
   return layers;
 }
 
+/** Coiffures dégagées : l'oreille de la fille peinte est redessinée par-dessus les cheveux. */
+export const EAR_OVER_HAIR = new Set<HeroAppearance["hair"]>(["puffs", "braids", "coils", "locs", "bantu"]);
+
 export function paintedHeroLayers(a: HeroAppearance, pose?: "move"): string[] {
   if (a.figure === "boy") return paintedHeroLayerSpecs(a, pose).map((l) => l.src);
   const layers = [`/art/heroes/body/${a.outfit}-${nearestSkin(a.skin)}.webp`, `/art/heroes/hair/${a.hair}.webp`];
+  if (EAR_OVER_HAIR.has(a.hair)) layers.push(`/art/heroes/ear/${nearestSkin(a.skin)}.webp`);
   if (a.accessory === "glasses") layers.push("/art/heroes/accessory/glasses.webp");
   if (a.accessory === "strawhat" && a.hair !== "headwrap") {
     layers.push(`/art/heroes/accessory/${a.hair === "afro" || a.hair === "puffs" ? "strawhat-high" : "strawhat"}.webp`);

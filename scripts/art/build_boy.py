@@ -12,6 +12,7 @@ Principe (voir docs/ART.md) :
 """
 import json, os, sys
 import numpy as np
+import cv2
 from PIL import Image, ImageFilter
 
 SRC, OUT = sys.argv[1], sys.argv[2]
@@ -25,17 +26,25 @@ def load(p): return Image.open(os.path.join(SRC, p)).convert("RGBA")
 def lin(x): return np.power(np.clip(x, 0, 1), 2.2)
 def unlin(x): return np.power(np.clip(x, 0, 1), 1 / 2.2)
 
-def skin_mask(im):
-    a = np.array(im).astype(float) / 255; rgb = a[:, :, :3]
-    mx, mn = rgb.max(2), rgb.min(2); d = mx - mn + 1e-6
-    r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]; sat = d / (mx + 1e-6)
-    h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
-    m = (h >= 6) & (h <= 30) & (sat >= 0.35) & (a[:, :, 3] > 0.5) & ((r - g) > 0.15 * r + 0.02)
-    ys = np.where(a[:, :, 3] > 0.5)[0]; top, bot = ys.min(), ys.max()
-    hz = int(top + (bot - top) * 0.22)
-    m[:hz] &= mx[:hz] >= 0.30               # exclut les boucles, sombres
-    m[int(top + (bot - top) * 0.90):] = False  # exclut les chaussures
-    return np.array(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))) > 127
+def skin_mask(im, tol=14):
+    """Peau : pixels proches, en chroma (Lab), de la teinte du visage ; trous bouchés, miettes retirées.
+    La chroma seule sépare la peau des vêtements bruns ou beiges, que la teinte ne distingue pas."""
+    a = np.array(im); rgb = np.ascontiguousarray(a[:, :, :3]); al = a[:, :, 3] > 128
+    lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB).astype(float)
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV).astype(float)
+    ys = np.where(al)[0]; top, bot = ys.min(), ys.max(); H = bot - top
+    seed = np.zeros_like(al); seed[int(top + H * .08):int(top + H * .17)] = True  # bande du visage
+    seed &= al & (hsv[:, :, 0] >= 3) & (hsv[:, :, 0] <= 16) & (hsv[:, :, 1] >= 90) & (hsv[:, :, 2] >= 90)
+    ref = np.median(lab[seed], 0)
+    d = np.hypot(lab[:, :, 1] - ref[1], lab[:, :, 2] - ref[2])
+    lim = np.full(al.shape, float(tol)); lim[:int(top + H * .22)] = 14  # visage : tolérance normale
+    m = al & (d < lim) & (lab[:, :, 0] > ref[0] - 70) & (lab[:, :, 0] < ref[0] + 80)
+    m[int(top + H * .92):] = False  # chaussures
+    m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    n, lbl, st, _ = cv2.connectedComponentsWithStats(m)
+    keep = np.isin(lbl, [i for i in range(1, n) if st[i, 4] > 800])
+    return keep & al
 
 def median_skin(im, m):
     """Teinte médiane de la peau du visage (le haut de la figure), plus fiable que le corps entier."""
@@ -68,14 +77,19 @@ def save(c, path):
 
 report = {}
 ONLY_ACC = sys.argv[3:] == ["--accessoires"]  # ne refait que les accessoires et les décalages
+# --tenues veste,chemise : ne refait que ces tenues (puis les accessoires et les décalages)
+ONLY_OUTFITS = sys.argv[4].split(",") if sys.argv[3:4] == ["--tenues"] else None
+# Tolérance de chroma de la peau : plus stricte pour la veste, dont le tissu brun est proche de la peau.
+SKIN_TOL = {"veste": 10}
 for pose, pid in ([] if ONLY_ACC else POSES.items()):
     refs = {}
     for sk in SKINS:
         car = load(f"variantes/carnations/{pose}/{sk}.png")
         refs[sk] = median_skin(car, skin_mask(car))
-        save(normalize(car), f"{OUT}/{pid}/overalls-{sk}.webp")
+        if ONLY_OUTFITS is None: save(normalize(car), f"{OUT}/{pid}/overalls-{sk}.webp")
     for oid, f in OUTFITS.items():
-        v = load(f"variantes/tenues/{pose}/{f}.png"); m = skin_mask(v); src = median_skin(v, m)
+        if ONLY_OUTFITS is not None and f not in ONLY_OUTFITS: continue
+        v = load(f"variantes/tenues/{pose}/{f}.png"); m = skin_mask(v, SKIN_TOL.get(f, 14)); src = median_skin(v, m)
         report[f"{pid}/{oid}"] = {"skin_px": int(m.sum()), "source": [round(x * 255) for x in src]}
         for sk in SKINS:
             save(normalize(recolor(v, m, src, refs[sk])), f"{OUT}/{pid}/{oid}-{sk}.webp")
@@ -84,7 +98,6 @@ print(json.dumps(report, indent=1))
 # ---------- Accessoires : lunettes et chapeau de paille ----------
 # Posés une fois par pose sur la figure de référence (salopette, carnation 8D5A3B) ;
 # pour les autres figures, un décalage est mesuré en repérant le visage (corrélation).
-import cv2
 ACC = {  # pose -> accessoire -> (fichier, centre x, centre y, largeur, rotation en degrés, écrasement horizontal)
     "stand": {"glasses": ("lunettes", 338, 141, 96, 12, 0.92), "strawhat": ("chapeau", 294, 44, 222, 8, 1.0)},
     "move": {"glasses": ("lunettes", 345, 149, 96, 14, 0.92), "strawhat": ("chapeau", 306, 52, 222, 10, 1.0)},
