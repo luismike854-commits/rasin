@@ -1,7 +1,7 @@
 import type { HeroAppearance } from "@/lib/content/types";
 import { PAINTED_HERO_TOP, paintedFace, paintedHeroLayerSpecs, paintedHeroSize } from "@/lib/content/art";
 import { DRAWN_FACE, MakeupLayer } from "./Makeup";
-import { canWearMakeup } from "@/lib/content/options";
+import { BOY_HAIR, canWearMakeup } from "@/lib/content/options";
 
 /**
  * Héros illustré (vectoriel), dessiné uniquement à partir de la fiche de référence :
@@ -164,6 +164,7 @@ function Outfit({ a }: { a: HeroAppearance }) {
 }
 
 export function HeroFigure({ a, x = 0, y = 0, scale = 1, flip = false }: { a: HeroAppearance; x?: number; y?: number; scale?: number; flip?: boolean }) {
+  if (a.figure === "boy") a = { ...a, ...BOY_HAIR }; // même coiffure que le garçon peint
   const skin = a.skin;
   const skinDark = shade(skin, -28);
   const longDress = a.outfit === "karabela" || a.outfit === "dress";

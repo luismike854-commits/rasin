@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { COMPANIONS, HAIR_STYLES, OUTFITS, ACCESSORIES, PERSONALITIES, TALENTS, MAKEUPS, canWearMakeup } from "@/lib/content/options";
+import { COMPANIONS, HAIR_STYLES, OUTFITS, ACCESSORIES, PERSONALITIES, TALENTS, MAKEUPS, BOY_HAIR, canWearMakeup } from "@/lib/content/options";
 import type { HeroAppearance, HeroInput, ReferenceSheet } from "@/lib/content/types";
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
@@ -23,7 +23,7 @@ export const heroInputSchema = z.object({
     figure: z.enum(["boy"]).optional(),
     build: z.enum(["slim", "medium", "round"]).optional(),
     makeup: z.enum(MAKEUPS.map((m) => m.id) as [NonNullable<HeroAppearance["makeup"]>, ...NonNullable<HeroAppearance["makeup"]>[]]).optional(),
-  }).transform((a) => (canWearMakeup(a) ? a : { ...a, makeup: undefined })),
+  }).transform((a) => (a.figure === "boy" ? { ...a, ...BOY_HAIR, makeup: undefined } : a)),
   personality: z.enum(PERSONALITIES.map((p) => p.id) as [string, ...string[]]),
   talents: z.array(z.enum(TALENTS.map((t) => t.id) as [string, ...string[]])).min(1).max(3),
   companion: z.enum(COMPANIONS.map((c) => c.id) as [string, ...string[]]),

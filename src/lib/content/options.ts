@@ -43,6 +43,9 @@ export const BUILDS: { id: NonNullable<HeroAppearance["build"]>; label: LText }[
   { id: "round", label: L("Ronde", "Round", "Won") },
 ];
 
+/** Le garçon peint n'existe qu'avec ses boucles courtes, noires : même coiffure dans les pages dessinées. */
+export const BOY_HAIR = { hair: "coils", hairColor: "#1B1210" } as const;
+
 /** Le maquillage de fête n'est proposé qu'aux filles (pas au garçon peint). */
 export function canWearMakeup(a: Pick<HeroAppearance, "figure">): boolean {
   return a.figure !== "boy";

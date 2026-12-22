@@ -47,7 +47,7 @@ const en: Dict = {
   },
   hero: {
     title: "Hero creator", intro: "Design the hero of your adventures. No photo needed: everything is illustrated.",
-    startLook: "Starting point", lookBoy: "A boy", lookGirl: "A girl", startLookHint: "Pick a starting look, then change anything you like: hair, outfit, colors.", boyHairHint: "The painted boy keeps his curls; the hairstyle you pick applies to drawn books.", makeup: "Party face paint", makeupHint: "Playful face paint, like at Kanaval: it shows on the hero in every book.", build: "Body type", drawnPreview: "Drawn style", colorsHint: "Hair and outfit colors apply to drawn books; painted books keep the colors of the artwork.", accessoryHint: "In painted books, only the glasses and the straw hat appear for now.",
+    startLook: "Starting point", lookBoy: "A boy", lookGirl: "A girl", startLookHint: "Pick a starting look, then change anything you like: hair, outfit, colors.", boyHairHint: "The painted boy has short curls: that’s his hairstyle in every book.", makeup: "Party face paint", makeupHint: "Playful face paint, like at Kanaval: it shows on the hero in every book.", build: "Body type", drawnPreview: "Drawn style", colorsHint: "Hair and outfit colors apply to drawn books; painted books keep the colors of the artwork.", accessoryHint: "In painted books, only the glasses and the straw hat appear for now.",
     privacy: "We never ask for a photo, a last name or a date of birth. A first name or nickname is enough.",
     name: "First name or nickname", age: "Age", appearance: "Appearance", skin: "Skin tone", hair: "Hairstyle", hairColor: "Hair color",
     outfit: "Outfit", outfitColor: "Outfit color", accessory: "Accessory", personality: "Personality", talents: "Talents (up to 3)",
