@@ -154,6 +154,21 @@ export function paintedHeroSize(a: HeroAppearance) {
 /** Calque peint, avec un décalage éventuel (pixels du cadre) pour les accessoires du garçon. */
 export type HeroLayer = { src: string; dx?: number; dy?: number };
 
+/** Joues des figures peintes, dans le repère de chaque cadre (voir Makeup.tsx). */
+export const PAINTED_FACES = {
+  girl: { near: { x: 211, y: 182, r: 15 }, far: { x: 267, y: 172, r: 10 }, squash: 0.75 },
+  boyStand: { near: { x: 305, y: 166, r: 13 }, far: { x: 364, y: 159, r: 8 }, squash: 0.75 },
+  boyMove: { near: { x: 311, y: 174, r: 13 }, far: { x: 369, y: 166, r: 8 }, squash: 0.75 },
+} as const;
+
+/** Visage du héros peint et décalage de la figure (le garçon : décalage mesuré par tenue). */
+export function paintedFace(a: HeroAppearance, pose?: "move") {
+  if (a.figure !== "boy") return { face: PAINTED_FACES.girl, dx: 0, dy: 0 };
+  const p = pose === "move" ? "move" : "stand";
+  const [dx, dy] = BOY_ACCESSORY_OFFSETS[`${p}/${a.outfit}-${nearestSkin(a.skin)}`] ?? [0, 0];
+  return { face: p === "move" ? PAINTED_FACES.boyMove : PAINTED_FACES.boyStand, dx, dy };
+}
+
 export function paintedHeroLayerSpecs(a: HeroAppearance, pose?: "move"): HeroLayer[] {
   if (a.figure !== "boy") return paintedHeroLayers(a).map((src) => ({ src }));
   const p = pose === "move" ? "move" : "stand";

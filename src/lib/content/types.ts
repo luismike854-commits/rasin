@@ -98,6 +98,8 @@ export type HeroAppearance = {
   accessory: "none" | "glasses" | "strawhat" | "headband" | "scarf" | "backpack";
   /** Personnage peint : « boy » = le garçon (ses boucles, deux poses) ; absent = personnage à coiffures interchangeables. */
   figure?: "boy";
+  /** Maquillage de jeu (joues roses, paillettes, étoiles ou fleur de Kanaval). */
+  makeup?: "none" | "blush" | "glitter" | "stars" | "flower";
 };
 
 export type HeroInput = {

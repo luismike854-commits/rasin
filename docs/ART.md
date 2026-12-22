@@ -90,6 +90,12 @@ python3 -I scripts/art/build_boy.py <dossier revora-garcon> public/art/heroes/bo
 
 Le script écrit `offsets.json`, qu'il faut recopier dans `boy-offsets.ts`. `<dossier revora-garcon>` est obtenu en extrayant ensemble les quatre archives « REVORA_Garcon_0x ».
 
+## Maquillage de fête
+
+Le créateur propose un maquillage de jeu, inspiré du Kanaval : joues roses, paillettes dorées, étoiles ou fleur d'hibiscus (`appearance.makeup`). Il est proposé à tous les enfants, filles et garçons. Volontairement, il ne propose aucun maquillage d'adulte : ni rouge à lèvres, ni fard à paupières.
+
+Le maquillage est dessiné en SVG, par-dessus le corps et sous la coiffure et les accessoires, dans `src/components/art/Makeup.tsx`. Il n'y a donc aucune image supplémentaire. La position des joues de chaque figure peinte se trouve dans `PAINTED_FACES` (`src/lib/content/art.ts`). Pour le garçon, elle suit le décalage mesuré pour chaque tenue. Le maquillage est aussi décrit dans la fiche visuelle envoyée au service d'illustrations IA.
+
 ## Ajouter des illustrations
 
 - **Décor** : exporter en WebP 8:5 (2400 × 1500 suffit), le déposer dans `public/art/decors/`, puis ajouter une entrée dans `PAINTED_SCENES`. Cette entrée précise l'ambiance (`night` ou `day`) et les zones normalisées (0 à 1) du héros et du compagnon. Utiliser `onlyStories` ou `exceptStories` si le décor ne convient qu'à certaines aventures.
