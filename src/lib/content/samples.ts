@@ -14,7 +14,7 @@ export const SAMPLE_GIRL: SampleHero = {
 /** Le garçon en salopette des couvertures peintes. */
 export const SAMPLE_BOY: SampleHero = {
   name: "Makenson",
-  appearance: { skin: "#6B4128", hair: "coils", hairColor: "#1B1210", outfit: "overalls", outfitColor: "#4A9B98", accessory: "none" },
+  appearance: { skin: "#6B4128", hair: "coils", hairColor: "#1B1210", outfit: "overalls", outfitColor: "#4A9B98", accessory: "none", figure: "boy" },
 };
 
 const BOY_STORIES = new Set([

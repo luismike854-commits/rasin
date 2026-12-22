@@ -94,6 +94,14 @@ describe("moteur d'assemblage", () => {
     expect(book.pages.find((p) => p.id === path[path.length - 1])!.choice).toBeDefined();
   });
 
+  it("transmet la pose « en mouvement » des pages d'action au lecteur", () => {
+    const story = SEED_STORIES.find((s) => s.slug === "la-grande-course-des-cerfs-volants")!;
+    const book = assembleBook({ story, hero, locale: "fr", length: "long", selections: { ...selections, missionId: story.missions[0].id }, culture: CULTURE_ENTRIES });
+    expect(book.pages.find((p) => p.id === "call")!.pose).toBe("move");
+    expect(book.pages.find((p) => p.id === "open")!.pose).toBeUndefined();
+    expect(book.pages.find((p) => p.id === "place")?.pose).toBeUndefined();
+  });
+
   it("rejette une sélection invalide", () => {
     expect(() =>
       assembleBook({ story: SEED_STORIES[0], hero, locale: "fr", length: "short", selections: { ...selections, missionId: "nope" }, culture: [] })

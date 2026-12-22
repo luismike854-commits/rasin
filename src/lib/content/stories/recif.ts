@@ -69,7 +69,7 @@ export const recif: StoryDefinition = {
       },
     },
     {
-      id: "c1-cave", scene: "reef", next: "place",
+      id: "c1-cave", scene: "reef", pose: "move", next: "place",
       text: L(
         "Dans la grotte, de minuscules poissons-lanternes éclairent le chemin. Soudain, un courant puissant aspire {hero} vers le fond ! Avec le pouvoir de {power}, {hero} se faufile entre les rochers, évite une murène grincheuse et ressort de l'autre côté, {companion} juste derrière. Là, coincé dans un trou, un petit lanbi rose appelle à l'aide. {hero} le libère : « Merci ! Je connais le chemin vers les bébés tortues. Suivez-moi ! »",
         "In the cave, tiny lantern fish light the way. Suddenly, a powerful current pulls {hero} toward the bottom! With the power to {power}, {hero} squeezes between the rocks, dodges a grumpy moray eel and pops out the other side, {companion} close behind. There, stuck in a hole, a little pink conch is calling for help. {hero} frees it: “Thank you! I know the way to the baby turtles. Follow me!”",
@@ -86,7 +86,7 @@ export const recif: StoryDefinition = {
     },
     { id: "place", scene: "island", isPlacePage: true, next: "mid", text: L("", "", "") },
     {
-      id: "mid", scene: "reef", next: "c2", lengths: ["long"],
+      id: "mid", scene: "reef", pose: "move", next: "c2", lengths: ["long"],
       text: L(
         "De retour sous la mer, le courant de la tempête les attrape et les emporte à toute vitesse ! Ils dévalent un canyon de corail, frôlent un banc de méduses, passent sous une arche de roche en se baissant juste à temps. {hero} garde les yeux grands ouverts et dirige la course, {companion} à ses côtés. « C'est mieux qu'une course de tap-taps ! » crie {companion}. Enfin, le courant les dépose dans une prairie d'algues, tout près du but.",
         "Back under the sea, the storm current grabs them and sweeps them away at full speed! They race down a coral canyon, skim past a swarm of jellyfish, duck under a rock arch just in time. {hero} keeps both eyes wide open and steers the ride, {companion} alongside. “This is better than a tap-tap race!” shouts {companion}. At last, the current drops them in a meadow of seaweed, very close to their goal.",
@@ -110,7 +110,7 @@ export const recif: StoryDefinition = {
       },
     },
     {
-      id: "end-knots", scene: "island", ending: true,
+      id: "end-knots", scene: "island", pose: "move", ending: true,
       text: L(
         "{hero} se met au travail : une maille, puis une autre, puis une autre encore. Les doigts tremblent, le courant tire, mais {hero} ne lâche rien. Clac ! La dernière maille cède, et les six bébés tortues filent vers la lumière. Quand {hero} remonte à la surface, la tempête est finie. Un arc-en-ciel se lève sur Île-à-Vache, et Tonton Djo agite les bras de joie. La mission est réussie. Ce soir, sur la plage, tout le village fêtera un enfant au grand talent pour {talent}… et ramènera le vieux filet à terre, pour qu'il ne piège plus personne.",
         "{hero} gets to work: one knot, then another, then another. Fingers shaking, the current pulling, but {hero} never gives up. Snap! The last knot gives way, and the six baby turtles dart toward the light. When {hero} rises to the surface, the storm is over. A rainbow rises over Île-à-Vache, and Tonton Djo waves his arms with joy. The mission is a success. Tonight, on the beach, the whole village will celebrate a child with a great gift for {talent}… and bring the old net ashore, so it never traps anyone again.",

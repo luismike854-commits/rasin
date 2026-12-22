@@ -275,7 +275,7 @@ export function Reader(props: {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={page.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
                 ) : (
-                  <Scene scene={page.scene} story={props.storySlug} hero={props.hero} companion={props.companion} className="absolute inset-0 h-full w-full" />
+                  <Scene scene={page.scene} pose={page.pose} story={props.storySlug} hero={props.hero} companion={props.companion} className="absolute inset-0 h-full w-full" />
                 )}
               </div>
               <div className="relative flex flex-col bg-creme p-6 text-nuit sm:p-10">

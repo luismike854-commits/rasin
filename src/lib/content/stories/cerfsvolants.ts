@@ -37,7 +37,7 @@ export const cerfsvolants: StoryDefinition = {
       ),
     },
     {
-      id: "call", scene: "kite-race", next: "journey",
+      id: "call", scene: "kite-race", pose: "move", next: "journey",
       text: L(
         "« Twa… de… en… LAGE ! » Cent cerfs-volants bondissent dans le ciel bleu. Soudain, le vent se met à siffler. Un tourbillon de poussière dévale la montagne en ricanant : c'est Ti Toubiyon, le petit vent farceur ! D'un seul souffle, il arrache les cerfs-volants des enfants et les emporte vers les sommets. Il ne reste qu'un fil, tendu à craquer : celui de {hero}. Le vent tire si fort que les pieds de {hero} quittent le sol ! Une seule mission maintenant : {mission}.",
         "“Three… two… one… LET GO!” A hundred kites leap into the blue sky. Suddenly, the wind starts to whistle. A whirl of dust races down the mountain, cackling: it's Ti Toubiyon, the little trickster wind! In a single gust, he snatches the children's kites and carries them off toward the peaks. Only one string is left, pulled tight as a drum: {hero}'s. The wind tugs so hard that {hero}'s feet leave the ground! Now there is only one mission: to {mission}.",
@@ -45,7 +45,7 @@ export const cerfsvolants: StoryDefinition = {
       ),
     },
     {
-      id: "journey", scene: "whirlwind", next: "c1", lengths: ["medium", "long"],
+      id: "journey", scene: "whirlwind", pose: "move", next: "c1", lengths: ["medium", "long"],
       text: L(
         "Les deux mains serrées sur la ficelle, {hero} file au-dessus des forêts de pins. {companion} s'accroche à la queue du cerf-volant. Ils frôlent la cime des arbres, plongent entre deux rochers, remontent en flèche ! Devant eux, Ti Toubiyon zigzague comme une toupie folle, et les cerfs-volants volés tournoient dans son ventre de poussière. Avec le pouvoir de {power}, {hero} gagne du terrain, mètre après mètre.",
         "Both hands clenched on the string, {hero} zooms over the pine forests. {companion} clings to the kite's tail. They skim the treetops, dive between two rocks, shoot back up like an arrow! Ahead, Ti Toubiyon zigzags like a crazy spinning top, and the stolen kites swirl inside his dusty belly. With the power to {power}, {hero} catches up, meter by meter.",
@@ -69,7 +69,7 @@ export const cerfsvolants: StoryDefinition = {
       },
     },
     {
-      id: "c1-falls", scene: "waterfall", next: "place",
+      id: "c1-falls", scene: "waterfall", pose: "move", next: "place",
       text: L(
         "Le tourbillon aspire l'eau de la cascade en une colonne qui tourne, tourne ! {hero} se pose sur un rocher, saute au suivant, puis à un autre… et traverse le rideau d'eau d'un bond, sans lâcher la ficelle. De l'autre côté, coincés derrière la chute, une dizaine de cerfs-volants attendent. {hero} les ramasse, les cheveux pleins d'eau et le cœur battant. « Maintenant, les autres ! » rit {companion}.",
         "The whirlwind sucks up the waterfall into a spinning, spinning column! {hero} lands on a rock, leaps to the next, then another… and bursts through the curtain of water in one jump, without letting go of the string. On the other side, stuck behind the falls, a dozen kites are waiting. {hero} gathers them up, hair dripping and heart pounding. “Now the others!” laughs {companion}.",
@@ -77,7 +77,7 @@ export const cerfsvolants: StoryDefinition = {
       ),
     },
     {
-      id: "c1-peak", scene: "mountain-pines", next: "place",
+      id: "c1-peak", scene: "mountain-pines", pose: "move", next: "place",
       text: L(
         "Plus on monte, plus l'air devient froid. Le tourbillon file entre les pins, arrache des aiguilles, fait craquer les branches. {hero} grimpe de rocher en rocher, si haut que les nuages passent en dessous. Tout en haut, accrochés aux plus grands pins, une dizaine de cerfs-volants battent au vent comme des drapeaux. {hero} les décroche un à un, pendant que {companion} fait le guet.",
         "The higher they go, the colder the air. The whirlwind whips between the pines, tearing off needles, cracking branches. {hero} climbs from rock to rock, so high that the clouds drift below. At the very top, caught on the tallest pines, a dozen kites flap in the wind like flags. {hero} unhooks them one by one, while {companion} keeps watch.",
@@ -110,7 +110,7 @@ export const cerfsvolants: StoryDefinition = {
       },
     },
     {
-      id: "end-race", scene: "mountain-pines", ending: true,
+      id: "end-race", scene: "mountain-pines", pose: "move", ending: true,
       text: L(
         "« Le premier à la crête a gagné ! » Ti Toubiyon rugit de joie et s'élance. {hero} court, saute, vole au bout de la ficelle, {companion} juste derrière. Ils dévalent les pentes, sautent par-dessus les ravines, coupent à travers les champs… et franchissent la ligne exactement en même temps ! Tout le village applaudit. Ti Toubiyon, ravi, rend chaque cerf-volant à son enfant, et la mission est réussie. Depuis ce jour, à Pâques, il y a toujours une place dans la course pour un petit vent farceur.",
         "“First one to the ridge wins!” Ti Toubiyon roars with joy and takes off. {hero} runs, jumps, flies at the end of the string, {companion} right behind. They race down the slopes, leap over ravines, cut across the fields… and cross the line at exactly the same time! The whole village cheers. Ti Toubiyon, delighted, gives every kite back to its child, and the mission is a success. Since that day, at Easter, there is always a place in the race for a little trickster wind.",

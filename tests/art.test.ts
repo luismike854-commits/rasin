@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ACCESSORIES, HAIR_STYLES, OUTFITS, SKIN_TONES } from "@/lib/content/options";
-import { PAINTED_COMPANIONS, PAINTED_COVERS, PAINTED_OBJECTS, PAINTED_SCENES, STORY_PAINTED_SCENES, paintedHeroLayers } from "@/lib/content/art";
+import { PAINTED_COMPANIONS, PAINTED_COVERS, PAINTED_OBJECTS, PAINTED_SCENES, STORY_PAINTED_SCENES, paintedHeroLayers, paintedHeroLayerSpecs } from "@/lib/content/art";
+import { BOY_ACCESSORY_OFFSETS } from "@/lib/content/boy-offsets";
 
 const pub = (src: string) => join(process.cwd(), "public", src);
 
@@ -12,6 +13,16 @@ describe("illustrations peintes", () => {
       const layers = paintedHeroLayers({ skin, hair: hair.id, hairColor: "#1B1210", outfit: outfit.id, outfitColor: "#6950B5", accessory: acc.id });
       expect(layers.length).toBeGreaterThanOrEqual(2);
       for (const l of layers) expect(existsSync(pub(l)), l).toBe(true);
+    }
+  });
+
+  it("le garçon peint a ses figures dans les deux poses, avec le décalage de ses accessoires", () => {
+    for (const pose of [undefined, "move"] as const) for (const skin of [...SKIN_TONES, "#7A4A30"]) for (const outfit of OUTFITS) for (const acc of ACCESSORIES) {
+      const a = { skin, hair: "coils" as const, hairColor: "#1B1210", outfit: outfit.id, outfitColor: "#6950B5", accessory: acc.id, figure: "boy" as const };
+      const specs = paintedHeroLayerSpecs(a, pose);
+      expect(specs[0].src).toContain(pose === "move" ? "/boy/move/" : "/boy/stand/");
+      for (const l of specs) expect(existsSync(pub(l.src)), l.src).toBe(true);
+      if (specs.length > 1) expect(BOY_ACCESSORY_OFFSETS[specs[0].src.replace(/^\/art\/heroes\/boy\/|\.webp$/g, "")], specs[0].src).toBeDefined();
     }
   });
 

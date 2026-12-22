@@ -78,7 +78,7 @@ export default async function PrintPage({ params }: { params: Promise<{ id: stri
               // eslint-disable-next-line @next/next/no-img-element
               <img src={p.imageUrl} alt="" className="w-full rounded-2xl" />
             ) : (
-              <Scene scene={p.scene} story={book.story_slug} hero={hero.appearance} companion={hero.companion} className="w-full rounded-2xl" />
+              <Scene scene={p.scene} pose={p.pose} story={book.story_slug} hero={hero.appearance} companion={hero.companion} className="w-full rounded-2xl" />
             )}
             <div>
               <p className="book-text text-xl leading-relaxed">{pageText(p, decisions)}</p>

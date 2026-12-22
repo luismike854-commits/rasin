@@ -703,8 +703,8 @@ function BoxImage({ href, b }: { href: string; b: Box }) {
  * Décor peint (public/art) : le héros peint (composé des choix de l'enfant) et le compagnon
  * sont posés dans les zones prévues par l'illustration.
  */
-function PaintedSceneView({ p, uid, hero, companion, showHero, portrait, className, title }: {
-  p: PaintedScene; uid: string; hero?: HeroAppearance; companion?: string; showHero: boolean; portrait: boolean; className?: string; title?: string;
+function PaintedSceneView({ p, uid, hero, companion, showHero, portrait, className, title, pose }: {
+  p: PaintedScene; uid: string; hero?: HeroAppearance; companion?: string; showHero: boolean; portrait: boolean; className?: string; title?: string; pose?: "move";
 }) {
   const zones = portrait && p.cover ? p.cover : p;
   const pc = companion ? PAINTED_COMPANIONS[companion] : undefined;
@@ -722,7 +722,7 @@ function PaintedSceneView({ p, uid, hero, companion, showHero, portrait, classNa
         ? <BoxImage href={pc.rest} b={zones.companion} />
         : <CompanionFigure id={companion} x={zones.companion.x * 800} y={zones.companion.y * 500} scale={(zones.companion.height * 500) / 88} />)}
       {showHero && hero && (
-        <PaintedHeroFigure a={hero} cx={(hb.x + hb.width / 2) * 800} bottom={(hb.y + hb.height) * 500} height={hb.height * 500} />
+        <PaintedHeroFigure a={hero} cx={(hb.x + hb.width / 2) * 800} bottom={(hb.y + hb.height) * 500} height={hb.height * 500} pose={pose} />
       )}
       <rect width="800" height="500" fill={`url(#vig${uid})`} />
     </svg>
@@ -730,9 +730,11 @@ function PaintedSceneView({ p, uid, hero, companion, showHero, portrait, classNa
 }
 
 export function Scene({
-  scene, hero, companion, className, showHero = true, title, story, portrait = false,
+  scene, hero, companion, className, showHero = true, title, story, portrait = false, pose,
 }: {
-  scene: SceneKey; hero?: HeroAppearance; companion?: string; className?: string; showHero?: boolean; title?: string;
+  scene: SceneKey;
+  /** Pose du héros peint (pages d'action). */
+  pose?: "move"; hero?: HeroAppearance; companion?: string; className?: string; showHero?: boolean; title?: string;
   /** Aventure affichée : certains décors peints ne valent que pour une aventure. */
   story?: string;
   /** Cadrage portrait (couvertures) : zones du héros adaptées si le décor en prévoit. */
@@ -740,7 +742,7 @@ export function Scene({
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const painted = paintedScene(scene, story);
-  if (painted) return <PaintedSceneView p={painted} uid={uid} hero={hero} companion={companion} showHero={showHero} portrait={portrait} className={className} title={title} />;
+  if (painted) return <PaintedSceneView p={painted} uid={uid} hero={hero} companion={companion} showHero={showHero} portrait={portrait} className={className} title={title} pose={pose} />;
   const def = SCENES[scene] ?? SCENES["lakou-night"];
   const [a, b, c] = SKIES[def.sky];
   const moon = def.moon === true ? { x: 640, y: 90 } : def.moon || null;

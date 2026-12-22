@@ -51,7 +51,7 @@ La bibliothèque fournie contient des personnages complets : 6 carnations en sal
 Les images produites partagent toutes le même cadre (420 × 801, pieds en bas). L'application superpose trois calques, du fond vers l'avant : le corps, la coiffure, puis l'accessoire. Voir `paintedHeroLayers()`. Les 252 combinaisons carnation × coiffure × tenue ont donc une version peinte.
 
 Limites actuelles :
-- Une seule pose (debout). La pose « en mouvement » existe dans la bibliothèque mais n'est pas encore assemblée.
+- Une seule pose (debout). Le garçon peint, lui, a aussi la pose en mouvement (voir plus bas).
 - La couleur des cheveux et celle de la tenue ne s'appliquent qu'au style dessiné : les livres peints gardent les couleurs de l'illustration. Le créateur l'indique.
 - Seuls les lunettes et le chapeau de paille existent en peinture. Le bandeau tombe sur le visage quel que soit le placement, et l'écharpe et le sac ne sont pas encore réglés : ces accessoires n'apparaissent que dans le style dessiné.
 - Un fin raccord peut rester visible au cou à très fort agrandissement.
@@ -64,6 +64,31 @@ python3 -I scripts/art/build_heroes.py <dossier revora-heros> public/art/heroes
 ```
 
 `<dossier revora-heros>` est le dossier obtenu en extrayant ensemble les trois archives « REVORA_Heros_0x ». Il n'est pas versionné dans le dépôt.
+
+## Le garçon peint
+
+Une seconde bibliothèque, « revora-garcon », fournit un personnage masculin dédié. Il est disponible dans deux poses : **debout** et **en mouvement**. On y trouve 6 carnations en salopette et 6 tenues dans une seule carnation. Le garçon garde ses propres boucles : il n'y a pas de greffe de tête.
+
+Dans le créateur, la tuile « Un garçon » choisit ce personnage. La donnée correspondante est `appearance.figure = "boy"`. Le script `scripts/art/build_boy.py` prépare les images :
+
+1. Il ramène chaque figure dans un cadre commun de 600 × 801 : même hauteur, pieds en bas, tête centrée.
+2. Il recolore la peau des 5 autres tenues vers chacune des 6 carnations. La teinte cible est la médiane du visage des variantes de carnation de la même pose.
+3. Il pose les lunettes et le chapeau de paille une fois par pose. Pour chaque figure, il mesure ensuite le petit décalage du visage par corrélation. Ces décalages sont dans `src/lib/content/boy-offsets.ts`.
+
+Une page d'histoire peut demander la pose en mouvement avec `pose: "move"`. Les pages d'action des deux nouvelles aventures le font. Dans la bibliothèque du garçon, le short et le gilet remplacent la robe à volants : le créateur l'affiche sous ce nom.
+
+Limites :
+- La coiffure choisie et les couleurs de cheveux et de tenue ne s'appliquent qu'au style dessiné. Le créateur l'indique.
+- Le bandeau, l'écharpe et le sac restent réservés au style dessiné.
+- Les expressions fournies (joyeux, émerveillé, concentré) ne sont pas encore utilisées.
+
+```bash
+python3 -I scripts/art/build_boy.py <dossier revora-garcon> public/art/heroes/boy
+# ajustement des seuls accessoires :
+python3 -I scripts/art/build_boy.py <dossier revora-garcon> public/art/heroes/boy --accessoires
+```
+
+Le script écrit `offsets.json`, qu'il faut recopier dans `boy-offsets.ts`. `<dossier revora-garcon>` est obtenu en extrayant ensemble les quatre archives « REVORA_Garcon_0x ».
 
 ## Ajouter des illustrations
 
