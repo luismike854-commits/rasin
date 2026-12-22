@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import type { HeroAppearance, SceneKey } from "@/lib/content/types";
-import { HeroFigure, PaintedHeroFigure } from "./HeroFigure";
+import { PaintedHeroFigure } from "./HeroFigure";
 import { CompanionFigure } from "./CompanionFigure";
 import { PAINTED_COMPANIONS, paintedScene, type Box, type PaintedScene } from "@/lib/content/art";
 
@@ -525,6 +525,10 @@ type SceneDef = {
   moon?: boolean | { x: number; y: number };
   hero?: { x: number; y: number; s: number; flip?: boolean };
   companion?: { x: number; y: number; s: number };
+  /** Héros peint posé sur ce décor dessiné, s'il doit être placé ailleurs que le héros dessiné. */
+  paintedHero?: { cx: number; bottom: number; height: number };
+  /** Premier plan dessiné par-dessus le héros (bord d'un bateau…). */
+  front?: () => ReactNode;
   draw: () => ReactNode;
 };
 
@@ -673,8 +677,10 @@ const SCENES: Record<SceneKey, SceneDef> = {
   },
   "sea-storm": {
     sky: "night",
-    draw: () => (<><Cloud x={200} y={80} s={2.4} c="#3A3550" o={0.8} /><Cloud x={620} y={60} s={2.2} c="#3A3550" o={0.8} /><path d="M520 40 L490 130 L520 130 L480 230" stroke="#F5E7CF" strokeWidth="5" fill="none" /><Sea y={300} c1="#1F4E7A" c2="#2F6FB5" /><path d="M0 330 Q120 240 240 330 T480 320 T800 310 V500 H0Z" fill="#2F6FB5" opacity=".8" /><g transform="rotate(-12 600 330)"><Boat x={600} y={330} s={1} /></g><path d="M0 420 Q160 360 320 420 T640 410 T800 400 V500 H0Z" fill="#1F4E7A" /></>),
-    hero: { x: 300, y: 240, s: 0.85 }, companion: { x: 430, y: 350, s: 0.8 },
+    draw: () => (<><Cloud x={200} y={80} s={2.4} c="#3A3550" o={0.8} /><Cloud x={620} y={60} s={2.2} c="#3A3550" o={0.8} /><path d="M520 40 L490 130 L520 130 L480 230" stroke="#F5E7CF" strokeWidth="5" fill="none" /><Sea y={300} c1="#1F4E7A" c2="#2F6FB5" /><path d="M0 330 Q120 240 240 330 T480 320 T800 310 V500 H0Z" fill="#2F6FB5" opacity=".8" /><g transform="rotate(-8 560 350)"><Boat x={560} y={350} s={2.2} /></g></>),
+    front: () => (<><g transform="rotate(-8 560 350)"><path d="M-60 0 L60 0 L44 22 L-44 22Z" transform="translate(560 350) scale(2.2)" fill="#C8553D" /><path d="M-60 0 L60 0 L56 6 L-56 6Z" transform="translate(560 350) scale(2.2)" fill="#4A9B98" /></g><path d="M0 420 Q160 360 320 420 T640 410 T800 400 V500 H0Z" fill="#1F4E7A" /></>),
+    hero: { x: 300, y: 240, s: 0.85 }, companion: { x: 330, y: 250, s: 0.8 },
+    paintedHero: { cx: 500, bottom: 375, height: 150 },
   },
   reef: {
     sky: "day",
@@ -692,6 +698,36 @@ const SCENES: Record<SceneKey, SceneDef> = {
     hero: { x: 330, y: 280, s: 0.9 }, companion: { x: 460, y: 390, s: 0.8 },
   },
 };
+
+/** Décors sous l'eau : seul le lambi (coquillage) y suit le héros ; un oiseau ou un âne n'y nagerait pas. */
+const UNDERWATER = new Set<SceneKey>(["reef", "shipwreck"]);
+
+/** Éléments dessinés posés sur un décor peint, dans son ciel. */
+const PAINTED_OVERLAYS: Record<NonNullable<PaintedScene["overlay"]>, () => ReactNode> = {
+  kites: () => (
+    <>
+      <Kite x={300} y={60} s={0.55} c1="#C8553D" c2="#E2BC7B" />
+      <Kite x={390} y={110} s={0.45} c1="#6950B5" c2="#4A9B98" />
+      <Kite x={470} y={45} s={0.6} c1="#E78FB3" c2="#6950B5" />
+      <Kite x={545} y={95} s={0.4} c1="#2F6FB5" c2="#E2BC7B" />
+      <Kite x={240} y={130} s={0.35} c1="#3E8E4F" c2="#F5E7CF" />
+    </>
+  ),
+  whirlwind: () => (
+    <>
+      <rect width="800" height="500" fill="#2A2350" opacity=".28" />
+      <Whirlwind x={560} y={380} s={1.15} />
+      <Kite x={530} y={170} s={0.45} c1="#C8553D" c2="#E2BC7B" />
+      <Kite x={600} y={230} s={0.4} c1="#6950B5" c2="#4A9B98" />
+      <Kite x={510} y={280} s={0.38} c1="#E78FB3" c2="#2F6FB5" />
+    </>
+  ),
+};
+
+/** Zone normalisée d'un personnage dessiné (position et échelle dans le repère 800 × 500). */
+function drawnBox(d: { x: number; y: number; s: number }, w: number, h: number): Box {
+  return { x: (d.x + (w * d.s) / 2) / 800 - (w * d.s) / 1600, y: d.y / 500, width: (w * d.s) / 800, height: (h * d.s) / 500 };
+}
 
 /** Image ancrée en bas au centre d'une zone normalisée du décor (800 × 500). */
 function BoxImage({ href, b }: { href: string; b: Box }) {
@@ -718,6 +754,7 @@ function PaintedSceneView({ p, uid, hero, companion, showHero, portrait, classNa
         </radialGradient>
       </defs>
       <image href={p.src} x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid slice" />
+      {p.overlay && PAINTED_OVERLAYS[p.overlay]()}
       {showHero && companion && (pc
         ? <BoxImage href={pc.rest} b={zones.companion} />
         : <CompanionFigure id={companion} x={zones.companion.x * 800} y={zones.companion.y * 500} scale={(zones.companion.height * 500) / 88} />)}
@@ -763,8 +800,13 @@ export function Scene({
       {def.stars && <Stars seed={scene.length * 13} />}
       {moon && <Moon x={moon.x} y={moon.y} />}
       {def.draw()}
-      {showHero && companion && def.companion && <CompanionFigure id={companion} x={def.companion.x} y={def.companion.y} scale={def.companion.s} />}
-      {showHero && hero && def.hero && <HeroFigure a={hero} x={def.hero.x} y={def.hero.y} scale={def.hero.s} flip={def.hero.flip} />}
+      {showHero && companion && def.companion && !(UNDERWATER.has(scene) && companion !== "lanbi") && (PAINTED_COMPANIONS[companion]
+        ? <BoxImage href={PAINTED_COMPANIONS[companion].rest} b={drawnBox(def.companion, 84, 88)} />
+        : <CompanionFigure id={companion} x={def.companion.x} y={def.companion.y} scale={def.companion.s} />)}
+      {showHero && hero && def.hero && (def.paintedHero
+        ? <PaintedHeroFigure a={hero} {...def.paintedHero} pose={pose} />
+        : <PaintedHeroFigure a={hero} cx={def.hero.x + 60 * def.hero.s} bottom={def.hero.y + 205 * def.hero.s} height={190 * def.hero.s} pose={pose} />)}
+      {def.front?.()}
       <rect width="800" height="500" fill={`url(#vig${uid})`} />
     </svg>
   );

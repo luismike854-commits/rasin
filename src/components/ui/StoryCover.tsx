@@ -27,10 +27,10 @@ export function StoryCover({
       )}
       <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${theme.from}EE 0%, ${theme.from}55 30%, transparent 55%, ${theme.from}AA 100%)` }} />
       <div className="pointer-events-none absolute inset-2.5 rounded-[1.25rem] border border-or/40" />
-      <div className="absolute inset-x-0 top-0 p-5 text-center">
+      <div className={`absolute inset-x-0 top-0 text-center ${size === "sm" ? "p-3.5" : "p-5"}`}>
         <p className="text-[10px] font-bold uppercase tracking-[.35em]" style={{ color: theme.accent }}>RÈVORA</p>
         <h3 className={`mt-2 font-display font-semibold leading-tight ${titleSize}`} style={{ color: theme.ink, textShadow: "0 2px 18px rgba(0,0,0,.6)" }}>{title}</h3>
-        {subtitle && <p className="mt-1 font-display italic text-sm" style={{ color: theme.accent }}>{subtitle}</p>}
+        {subtitle && size !== "sm" && <p className="mt-1 font-display italic text-sm" style={{ color: theme.accent }}>{subtitle}</p>}
       </div>
       {badge && <span className="absolute bottom-4 left-4 rounded-full bg-nuit/80 px-3 py-1 text-[11px] font-bold text-or ring-1 ring-or/40">{badge}</span>}
     </div>
