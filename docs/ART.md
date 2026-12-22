@@ -92,7 +92,16 @@ python3 -I scripts/art/build_boy.py <dossier revora-garcon> public/art/heroes/bo
 
 Le script écrit `offsets.json`, qu'il faut recopier dans `boy-offsets.ts`. `<dossier revora-garcon>` est obtenu en extrayant ensemble les quatre archives « REVORA_Garcon_0x ».
 
+## Corpulences
+
+Le créateur propose trois corpulences : fine, moyenne et ronde. Les bibliothèques n'ont qu'une silhouette : `scripts/art/build_builds.py` en tire les versions `-slim` et `-round` de chaque corps peint (fille, garçon debout et en mouvement), en élargissant ou en affinant le corps sous le cou. La tête n'est pas touchée, donc les coiffures, les oreilles, les accessoires et le maquillage restent alignés. Le facteur diminue vers les pieds, pour que les chaussures gardent leur taille, et il est limité pour que la figure reste dans son cadre.
+
+À relancer après toute reconstruction des corps : `python3 -I scripts/art/build_builds.py public/art/heroes`.
+
 ## Maquillage de fête
+
+Le maquillage n'est proposé qu'aux filles : il est masqué dans le créateur pour le garçon peint, retiré à l'enregistrement et ignoré à l'affichage (`canWearMakeup`).
+
 
 Le créateur propose un maquillage de jeu, inspiré du Kanaval : joues roses, paillettes dorées, étoiles ou fleur d'hibiscus (`appearance.makeup`). Il est proposé à tous les enfants, filles et garçons. Volontairement, il ne propose aucun maquillage d'adulte : ni rouge à lèvres, ni fard à paupières.
 

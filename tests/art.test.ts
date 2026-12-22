@@ -16,6 +16,13 @@ describe("illustrations peintes", () => {
     }
   });
 
+  it("chaque corpulence a ses corps peints, fille et garçon, dans les deux poses", () => {
+    for (const build of ["slim", "medium", "round"] as const) for (const skin of SKIN_TONES) for (const outfit of OUTFITS) for (const figure of [undefined, "boy"] as const) for (const pose of [undefined, "move"] as const) {
+      const layers = paintedHeroLayers({ skin, hair: "afro", hairColor: "#1B1210", outfit: outfit.id, outfitColor: "#6950B5", accessory: "none", build, figure }, pose);
+      for (const l of layers) expect(existsSync(pub(l)), l).toBe(true);
+    }
+  });
+
   it("le garçon peint a ses figures dans les deux poses, avec le décalage de ses accessoires", () => {
     for (const pose of [undefined, "move"] as const) for (const skin of [...SKIN_TONES, "#7A4A30"]) for (const outfit of OUTFITS) for (const acc of ACCESSORIES) {
       const a = { skin, hair: "coils" as const, hairColor: "#1B1210", outfit: outfit.id, outfitColor: "#6950B5", accessory: acc.id, figure: "boy" as const };

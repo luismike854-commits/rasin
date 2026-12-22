@@ -1,6 +1,7 @@
 import type { HeroAppearance } from "@/lib/content/types";
 import { PAINTED_HERO_TOP, paintedFace, paintedHeroLayerSpecs, paintedHeroSize } from "@/lib/content/art";
 import { DRAWN_FACE, MakeupLayer } from "./Makeup";
+import { canWearMakeup } from "@/lib/content/options";
 
 /**
  * Héros illustré (vectoriel), dessiné uniquement à partir de la fiche de référence :
@@ -171,6 +172,7 @@ export function HeroFigure({ a, x = 0, y = 0, scale = 1, flip = false }: { a: He
     <g transform={transform}>
       <ellipse cx="60" cy="206" rx="34" ry="5" fill="#000" opacity=".18" />
       <HairBack a={a} />
+      <g transform={`translate(60 0) scale(${a.build === "slim" ? 0.88 : a.build === "round" ? 1.2 : 1} 1) translate(-60 0)`}>
       {a.accessory === "backpack" && <rect x="26" y="102" width="68" height="46" rx="12" fill="#B98F4E" stroke="#5A3A22" strokeWidth="2" />}
       {/* jambes */}
       <rect x="45" y={longDress ? 166 : 150} width="11" height={longDress ? 30 : 46} rx="5" fill={skinDark} />
@@ -180,6 +182,7 @@ export function HeroFigure({ a, x = 0, y = 0, scale = 1, flip = false }: { a: He
       <path d="M40 102 Q24 124 28 146" stroke={skin} strokeWidth="10" strokeLinecap="round" fill="none" />
       <path d="M80 102 Q96 124 92 146" stroke={skin} strokeWidth="10" strokeLinecap="round" fill="none" />
       <Outfit a={a} />
+      </g>
       {/* cou + tête */}
       <rect x="53" y="84" width="14" height="16" fill={skinDark} />
       <circle cx="60" cy="60" r="30" fill={skin} />
@@ -200,7 +203,7 @@ export function HeroFigure({ a, x = 0, y = 0, scale = 1, flip = false }: { a: He
       <path d="M44 53 Q49 50 54 53 M66 53 Q71 50 76 53" stroke={shade(a.hairColor, 10)} strokeWidth="2" fill="none" strokeLinecap="round" />
       <ellipse cx="42" cy="72" rx="5" ry="3" fill="#E78FB3" opacity=".35" />
       <ellipse cx="78" cy="72" rx="5" ry="3" fill="#E78FB3" opacity=".35" />
-      <MakeupLayer makeup={a.makeup} face={DRAWN_FACE} />
+      <MakeupLayer makeup={canWearMakeup(a) ? a.makeup : undefined} face={DRAWN_FACE} />
       <path d="M58 66 Q60 70 62 66" stroke={skinDark} strokeWidth="2" fill="none" strokeLinecap="round" />
       <path d="M50 76 Q60 85 70 76" stroke="#7A2E2E" strokeWidth="3" fill="#fff" strokeLinecap="round" />
       {a.accessory === "glasses" && (
@@ -256,7 +259,7 @@ function PaintedLayers({ a, pose }: { a: HeroAppearance; pose?: "move" }) {
   return (
     <>
       {img(body)}
-      <g transform={`translate(${dx} ${dy})`}><MakeupLayer makeup={a.makeup} face={face} /></g>
+      <g transform={`translate(${dx} ${dy})`}><MakeupLayer makeup={canWearMakeup(a) ? a.makeup : undefined} face={face} /></g>
       {rest.map(img)}
     </>
   );
